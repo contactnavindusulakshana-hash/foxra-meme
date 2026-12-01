@@ -9,6 +9,15 @@
 <style>
 :root{--bg:#000;--border:#262626;--text:#f5f5f5;--muted:#a8a8a8;--accent:#ff3040;--blue:#0095f6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}button{font-family:inherit;cursor:pointer}svg{flex-shrink:0}
+/* SPLASH */
+#splash{position:fixed;inset:0;background:#f2f4f7;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .splash-logo{width:90px;height:90px;object-fit:contain;animation:splashPop .8s ease}
+#splash .splash-text{font-size:38px;font-weight:800;color:#000;letter-spacing:-1px;margin-top:10px}
+#splash .splash-text span{color:var(--accent)}
+#splash .splash-from{position:absolute;bottom:36px;text-align:center;color:#7a7a7a;font-size:15px}
+#splash .splash-from b{display:block;color:#000;font-size:19px;letter-spacing:.5px;margin-top:2px}
+@keyframes splashPop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
 header{height:60px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;background:#000;border-bottom:1px solid var(--border)}
 .logo{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.logo img{width:36px;height:36px;object-fit:contain}.logo-text{font-size:21px;font-weight:800;letter-spacing:-.5px}.logo-text span{color:var(--accent)}
 .header-search{flex:1;max-width:260px;position:relative}.header-search input{width:100%;height:36px;padding:0 12px;border-radius:8px;border:0;background:#262626;color:#fff;outline:none;font-size:14px}
@@ -43,22 +52,38 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .watch-actions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 4px}.watch-actions button{flex:1;background:#262626;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.watch-actions button svg{width:16px;height:16px}.watch-actions button svg path{fill:#fff}.watch-actions .danger{color:#ff5a5a}
 .empty-feed{color:#888;text-align:center;padding:60px 15px;font-size:15px;line-height:1.6}
 .filter-row{display:flex;gap:8px;padding:14px 12px 10px;overflow:hidden;flex-wrap:wrap}.filter-btn{background:#262626;color:#fff;border:0;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}.filter-btn.active{background:#fff;color:#000}.sponsored{padding:6px 4px 2px;color:#a8a8a8;font-size:11px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none;z-index:300;white-space:nowrap}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none;z-index:300;white-space:nowrap}
 .admin-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #222}.admin-item img{width:50px;height:50px;object-fit:cover;border-radius:6px;flex-shrink:0}.admin-item .admin-info{flex:1;min-width:0;font-size:13px}.admin-del{background:#ff3040 !important;color:#fff !important;border:0 !important;padding:7px 10px !important;border-radius:10px !important;font-weight:700 !important;font-size:12px !important}.admin-title{display:flex;align-items:center;gap:6px;color:#0095f6}.admin-title svg{width:18px !important;height:18px !important}
 #profileScreen{display:none;max-width:470px;margin:0 auto;padding:0 0 40px}.profile-top{display:flex;gap:16px;padding:18px 14px 10px;align-items:center}.profile-top img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:1px solid #333}.profile-stats{flex:1;display:flex;justify-content:space-around;text-align:center}.profile-stats b{display:block;font-size:16px}.profile-stats span{font-size:12px;color:#aaa}.profile-name{padding:0 14px;font-weight:700;font-size:15px}.profile-bio{padding:2px 14px 10px;color:#ccc;font-size:14px;line-height:1.4;white-space:pre-wrap}.profile-btns{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}.profile-btns button{flex:1;padding:9px;border-radius:10px;border:0;font-weight:700;font-size:13px;min-width:110px}.btn-edit{background:#262626;color:#fff}.btn-follow{background:#0095f6;color:#fff}.btn-following{background:#262626;color:#fff}.btn-logout{background:#262626;color:#fff}.btn-delete-account{background:#ff3040 !important;color:#fff !important}.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:0 2px}.profile-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#111;cursor:pointer}.follow-list-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #111}.follow-list-item img{width:40px;height:40px;border-radius:50%;object-fit:cover}.follow-list-item b{flex:1}.follow-list-item button{background:#262626;color:#fff;border:0;padding:7px 12px;border-radius:10px;font-weight:700}.edit-avatar-wrap{text-align:center;margin-bottom:12px}.edit-avatar-wrap img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid #333}.edit-avatar-wrap button{margin-top:8px;background:#262626;color:#fff;border:0;padding:8px 16px;border-radius:10px;font-weight:700;font-size:13px}
 .suggest-box{padding:10px 4px 4px}.suggest-box h4{margin:4px 4px 10px;font-size:15px}.suggest-scroll{display:flex;gap:10px;overflow-x:auto;padding:4px;scrollbar-width:none}.suggest-scroll::-webkit-scrollbar{display:none}.suggest-card{flex:0 0 130px;background:#111;border:1px solid #262626;border-radius:14px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.suggest-card img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid #333}.suggest-card b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}.suggest-card span{font-size:11px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}.suggest-card button{background:#0095f6;color:#fff;border:0;padding:7px 0;width:100%;border-radius:10px;font-weight:700;font-size:12px}.suggest-card button.following{background:#262626}
 .refresh-btn{width:calc(100% - 24px);margin:18px 12px;background:#262626;color:#fff;border:0;padding:13px;border-radius:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}.refresh-btn svg{width:18px;height:18px}.refresh-btn svg path{fill:#fff}
 .new-post-banner{display:none;background:#0095f6;color:#fff;text-align:center;padding:10px;border-radius:10px;margin:10px 12px;font-weight:700;cursor:pointer;align-items:center;justify-content:center;gap:8px}.new-post-banner svg{width:18px;height:18px}.new-post-banner svg path{fill:#fff}
-@media(max-width:600px){header{padding:0 10px;gap:8px}.logo-text{font-size:18px}.logo img{width:30px;height:30px}.header-search{max-width:120px}.header-icons{gap:9px}.ad-banner a{width:92%}.post-img-wrap img{max-height:520px}#loginBtn{padding:7px 10px;font-size:12px}}
+@media(max-width:600px){
+header{padding:0 10px;gap:8px}.logo-text{font-size:18px}.logo img{width:30px;height:30px}.header-search{max-width:none;flex:1}.ad-banner a{width:92%}.post-img-wrap img{max-height:520px}#loginBtn{padding:7px 10px;font-size:12px}
+main{padding-bottom:90px}
+#notifPanel{top:auto;bottom:70px;right:8px}
+.header-icons{position:fixed;left:0;right:0;bottom:0;z-index:150;height:62px;background:#000;border-top:1px solid #262626;display:flex;align-items:center;justify-content:space-around;gap:0;padding:0 6px;padding-bottom:env(safe-area-inset-bottom)}
+.header-icons button{flex:1;justify-content:center;height:100%}
+.header-icons button svg{width:26px;height:26px}
+#uploadBtn{flex:0 0 58px !important;height:48px !important;margin-top:-28px;background:#ff3040 !important;border-radius:50% !important;border:3px solid #000 !important;box-shadow:0 4px 14px rgba(255,48,64,.5);justify-content:center !important}
+#uploadBtn svg{width:28px !important;height:28px !important}
+#userAvatar{width:34px;height:34px}
+#toast{bottom:85px}
+}
 </style>
 </head>
 <body>
+<div id="splash">
+  <img src="foxra-logo.png" class="splash-logo" alt="FOXORA">
+  <div class="splash-text">FOX<span>ORA</span></div>
+  <div class="splash-from">from<b>FOXRA STUDIO</b></div>
+</div>
 <header>
   <div class="logo" onclick="goHome()"><img src="foxra-logo.png"><div class="logo-text">FOX<span>ORA</span></div></div>
   <div class="header-search"><input type="search" id="searchInput" placeholder="Search users, posts..." oninput="onSearchInput()" autocomplete="off"><div id="searchResults"></div></div>
   <div class="header-icons">
     <button onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M12 2.5L2 12h3v9h6v-6h2v6h6v-9h3L12 2.5z"/></svg></button>
-    <button onclick="openFilePicker()"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+    <button onclick="openFilePicker()" id="uploadBtn"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
     <button onclick="toggleNotifPanel()"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span id="notifBadge">0</span></button>
     <button id="savedBtn" onclick="toggleSavedFilter()"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></button>
     <button id="adminBtn" onclick="toggleAdminPanel()" style="display:none"><svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path fill="#fff" d="M10 16.6l-3.6-3.6 1.4-1.4L10 13.8l5.6-5.6 1.4 1.4L10 16.6z"/></svg></button>
@@ -254,6 +279,7 @@ async function saveProfile(){const name=document.getElementById("editName").valu
 function openDeleteAccountModal(){document.getElementById("deleteConfirmInput").value="";document.getElementById("deleteAccountModal").classList.add("open")}
 function closeDeleteAccountModal(){document.getElementById("deleteAccountModal").classList.remove("open")}
 async function confirmDeleteAccount(){if(document.getElementById("deleteConfirmInput").value.trim()!=="DELETE"){showToast("Type DELETE to confirm");return}if(!currentUser) return;let uid=currentUser.id;try{await supabaseClient.from("likes").delete().eq("user_id",uid);await supabaseClient.from("comments").delete().eq("user_id",uid);await supabaseClient.from("saves").delete().eq("user_id",uid);await supabaseClient.from("follows").delete().eq("follower_id",uid);await supabaseClient.from("follows").delete().eq("following_id",uid);await supabaseClient.from("notifications").delete().eq("user_id",uid);await supabaseClient.from("reports").delete().eq("reporter_id",uid);await supabaseClient.from("memes").delete().eq("user_id",uid);await supabaseClient.from("profiles").delete().eq("user_id",uid);closeDeleteAccountModal();await supabaseClient.auth.signOut();currentUser=null;showToast("Account deleted");goHome();loadMemes()}catch(e){alert(e.message)}}
+setTimeout(()=>{document.getElementById("splash").classList.add("hide");setTimeout(()=>document.getElementById("splash").style.display="none",700)},5000);
 setInterval(()=>{if(homeScreen.style.display!=="none") loadMemes(true)},30000);
 setInterval(()=>{if(currentUser) loadNotifs()},30000);
 (async()=>{await checkUser();await loadMemes();supabaseClient.channel("memes-realtime").on("postgres_changes",{event:"*",schema:"public",table:"memes"},()=>loadMemes(true)).subscribe();supabaseClient.channel("notif-realtime").on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications"},()=>loadNotifs()).subscribe()})();
