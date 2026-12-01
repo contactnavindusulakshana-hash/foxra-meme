@@ -9,7 +9,6 @@
 <style>
 :root{--bg:#000;--border:#262626;--text:#f5f5f5;--muted:#a8a8a8;--accent:#ff3040;--blue:#0095f6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}button{font-family:inherit;cursor:pointer}svg{flex-shrink:0}
-/* SPLASH - BLACK */
 #splash{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
 #splash.hide{opacity:0;pointer-events:none}
 #splash .splash-logo{width:90px;height:90px;object-fit:contain;animation:splashPop .8s ease}
@@ -32,7 +31,8 @@ header{height:60px;position:sticky;top:0;z-index:100;display:flex;align-items:ce
 #notifPanel{position:absolute;top:60px;right:10px;width:320px;max-width:92vw;max-height:420px;overflow:auto;background:#111;border:1px solid #333;border-radius:12px;display:none;z-index:200;padding:8px}
 .notif-item{display:flex;gap:10px;padding:10px;border-bottom:1px solid #222;cursor:pointer}.notif-item img{width:38px;height:38px;border-radius:50%;object-fit:cover}.notif-item.unread{background:#1a1a1a}
 #fileInput{display:none}
-#captionModal,#reportModal,#deleteModal,#editModal,#deleteAccountModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:16px}
+#captionModal,#reportModal,#editModal,#deleteAccountModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;padding:16px}
+#deleteModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:600;align-items:center;justify-content:center;padding:16px}
 #captionModal.open,#reportModal.open,#deleteModal.open,#editModal.open,#deleteAccountModal.open{display:flex}
 .modal-box{background:#111;border:1px solid #333;border-radius:14px;width:100%;max-width:420px;padding:18px}.modal-box h3{margin:0 0 10px}.modal-box img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000;margin-bottom:12px}
 .modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;outline:none;margin-bottom:12px;font-family:inherit}.modal-box textarea{height:70px;resize:none}.modal-box select{height:44px}
@@ -53,8 +53,7 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .watch-actions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 4px}.watch-actions button{flex:1;background:#262626;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.watch-actions button svg{width:16px;height:16px}.watch-actions button svg path{fill:#fff}.watch-actions .danger{color:#ff5a5a}
 .empty-feed{color:#888;text-align:center;padding:60px 15px;font-size:15px;line-height:1.6}
 .filter-row{display:flex;gap:8px;padding:14px 12px 10px;overflow:hidden;flex-wrap:wrap}.filter-btn{background:#262626;color:#fff;border:0;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}.filter-btn.active{background:#fff;color:#000}.sponsored{padding:6px 4px 2px;color:#a8a8a8;font-size:11px}
-#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none;z-index:400;white-space:nowrap}
-/* ADMIN FULL SCREEN */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none;z-index:700;white-space:nowrap}
 #adminPanel{display:none;position:fixed;inset:0;z-index:300;background:#000;overflow-y:auto;padding:14px;padding-bottom:90px}
 #adminPanel .admin-inner{max-width:600px;margin:0 auto}
 #adminSearchInput{width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid #333;background:#262626;color:#fff;outline:none;font-size:14px;margin:12px 0 4px}
@@ -66,16 +65,16 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 @media(max-width:600px){
 header{padding:0 10px;gap:8px}.logo-text{font-size:18px}.logo img{width:30px;height:30px}.header-search{max-width:none;flex:1}.ad-banner a{width:92%}.post-img-wrap img{max-height:520px}#loginBtn{padding:7px 10px;font-size:12px}
 main{padding-bottom:90px}
-/* NOTIFICATION BOTTOM SHEET */
 #notifPanel{position:fixed;top:auto;bottom:64px;left:8px;right:8px;width:auto;max-width:none;max-height:55vh;border-radius:16px 16px 8px 8px}
 #topAdminBtn{padding:6px 8px;font-size:12px}
-.header-icons{position:fixed;left:0;right:0;bottom:0;z-index:150;height:62px;background:#000;border-top:1px solid #262626;display:flex;align-items:center;justify-content:space-around;gap:0;padding:0 6px;padding-bottom:env(safe-area-inset-bottom)}
-.header-icons button{flex:1;justify-content:center;height:100%}
+.header-icons{position:fixed;left:0;right:0;bottom:0;z-index:150;height:62px;background:#000;border-top:1px solid #262626;display:flex;align-items:center;justify-content:space-between;gap:0;padding:0;padding-bottom:env(safe-area-inset-bottom)}
+.header-icons>*{flex:1 1 0 !important;display:flex !important;align-items:center !important;justify-content:center !important;min-width:0}
+.header-icons button{flex:1 1 0 !important;justify-content:center !important;height:100%}
 .header-icons button svg{width:26px;height:26px}
-/* UPLOAD SAME AS OTHERS - NO SPECIAL STYLE */
-#uploadBtn{flex:1 !important;height:100% !important;margin-top:0 !important;background:none !important;border-radius:0 !important;border:0 !important;box-shadow:none !important}
+#uploadBtn{flex:1 1 0 !important;height:100% !important;margin-top:0 !important;background:none !important;border-radius:0 !important;border:0 !important;box-shadow:none !important}
 #uploadBtn svg{width:26px !important;height:26px !important}
-#userAvatar{width:34px;height:34px}
+#userAvatar{width:34px;height:34px;margin:0 auto}
+#loginBtn{flex:1 1 0 !important;justify-content:center}
 #toast{bottom:85px}
 }
 </style>
@@ -144,6 +143,7 @@ const SUPABASE_KEY="sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx";
 const CLOUD_NAME="stcvpuk9";
 const UPLOAD_PRESET="foxra_meme";
 const ADMIN_EMAILS=["contact.navindusulakshana@gmail.com","your2nd@gmail.com"];
+function getViewerId(){if(currentUser) return "user:"+currentUser.id;let d=localStorage.getItem("foxora_device_id");if(!d){d="device:"+Math.random().toString(36).slice(2)+Date.now();localStorage.setItem("foxora_device_id",d)}return d}
 function isAdmin(){return currentUser && currentUser.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim())}
 function isStaffEmail(e){return e && ADMIN_EMAILS.includes(e.toLowerCase().trim())}
 function tickSVG(){return '<svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path fill="#fff" d="M10 16.6l-3.6-3.6 1.4-1.4L10 13.8l5.6-5.6 1.4 1.4L10 16.6z"/></svg>'}
@@ -229,7 +229,23 @@ function setFilter(f,btn){currentFilter=f;showSavedOnly=false;document.querySele
 function toggleSavedFilter(){showSavedOnly=!showSavedOnly;savedBtn.classList.toggle('active',showSavedOnly);renderFeed()}
 function timeAgo(ts){const d=Date.now()-new Date(ts).getTime();const h=Math.floor(d/3600000);if(h<1) return Math.max(1,Math.floor(d/60000))+"m ago";if(h<24) return h+"h ago";return Math.floor(h/24)+"d ago"}
 function formatViews(n){n=n||0;if(n>=1000000) return (n/1000000).toFixed(1)+"M";if(n>=1000) return (n/1000).toFixed(1)+"K";return String(n)}
-async function addView(id){if(viewedIds.has(id)) return;viewedIds.add(id);let m=memes.find(x=>x.id===id);if(!m) return;let newViews=(m.views||0)+1;m.views=newViews;let el=document.querySelector('[data-view="'+id+'"]');if(el) el.textContent=formatViews(newViews)+" views";await supabaseClient.from("memes").update({views:newViews}).eq("id",id)}
+async function addView(id){
+  if(viewedIds.has(id)) return; viewedIds.add(id);
+  let m=memes.find(x=>x.id===id); if(!m) return;
+  try{
+    const viewer=getViewerId();
+    const ins=await supabaseClient.from("meme_views").insert({meme_id:id,viewer_id:viewer});
+    if(ins.error && !String(ins.error.message).includes("duplicate")) throw ins.error;
+    const cnt=await supabaseClient.from("meme_views").select("*",{count:"exact",head:true}).eq("meme_id",id);
+    const uniqueViews=cnt.count||m.views||0;
+    m.views=uniqueViews;
+    let el=document.querySelector('[data-view="'+id+'"]'); if(el) el.textContent=formatViews(uniqueViews)+" views";
+    await supabaseClient.from("memes").update({views:uniqueViews}).eq("id",id);
+  }catch(e){
+    let newViews=(m.views||0)+1; m.views=newViews;
+    let el=document.querySelector('[data-view="'+id+'"]'); if(el) el.textContent=formatViews(newViews)+" views";
+  }
+}
 async function renderSuggest(){const box=document.getElementById("suggestBox");if(!currentUser){box.innerHTML="";return}const{data:profs}=await supabaseClient.from("profiles").select("*").limit(20);let candidates=(profs||[]).filter(p=>p.user_id!==currentUser.id && !followingSet.has(p.user_id)).slice(0,8);if(!candidates.length){box.innerHTML="";return}box.innerHTML='<div class="suggest-box"><h4>Suggested for you</h4><div class="suggest-scroll">'+candidates.map(p=>'<div class="suggest-card"><img src="'+(p.avatar_url||'foxra-logo.png')+'" onclick="openProfile(\''+p.user_id+'\')"><b onclick="openProfile(\''+p.user_id+'\')">'+escapeHtml(p.display_name)+'</b><span>Suggested for you</span><button onclick="toggleFollow(\''+p.user_id+'\')">Follow</button></div>').join("")+'</div></div>'}
 function createPost(m){
   const div=document.createElement("div");div.className="post";
@@ -255,7 +271,13 @@ async function shareMeme(id){const m=memes.find(x=>x.id===id);if(!m) return;if(n
 function openReportModal(id){if(!currentUser){showToast("Login to report");loginWithGoogle();return}reportMemeId=id;document.getElementById("reportModal").classList.add("open")}
 function closeReportModal(){document.getElementById("reportModal").classList.remove("open");reportMemeId=null}
 async function submitReport(){const m=memes.find(x=>x.id===reportMemeId);if(!m) return;const reason=document.getElementById("reportReason").value;const msg=document.getElementById("reportMsg").value.trim();const{error}=await supabaseClient.from("reports").insert({meme_id:m.id,reporter_id:currentUser.id,reporter_name:currentUser.user_metadata?.full_name||currentUser.email.split("@")[0],reason:reason,message:msg,image_url:m.image_url,owner_id:m.user_id});if(error){alert(error.message);return}closeReportModal();showToast("Report sent to Admin. Thanks!")}
-function openDeleteModal(id){if(!isAdmin()){showToast("Only admin can delete");return}deleteMemeId=id;document.getElementById("deleteModal").classList.add("open")}
+function openDeleteModal(id){
+  if(!isAdmin()){showToast("Only admin can delete");return}
+  deleteMemeId=id;
+  const ap=document.getElementById("adminPanel");
+  if(ap){ap.style.display="none";document.body.style.overflow="";}
+  document.getElementById("deleteModal").classList.add("open");
+}
 function closeDeleteModal(){document.getElementById("deleteModal").classList.remove("open");deleteMemeId=null}
 async function confirmDeleteWithReason(){const id=deleteMemeId;const reason=document.getElementById("deleteReason").value;const m=memes.find(x=>x.id===id);if(!m) return;if(!isAdmin()){showToast("Only admin can delete");closeDeleteModal();return}if(m.user_id!==currentUser.id) await sendDeleteNotif(m.user_id,reason);const{error}=await supabaseClient.from("memes").delete().eq("id",id);closeDeleteModal();if(error) alert(error.message);else{showToast("Deleted - user notified");if(currentMemeId===id) currentMemeId=null;loadMemes();if(currentProfileId) openProfile(currentProfileId)}}
 async function deleteMeme(id){openDeleteModal(id)}
@@ -289,7 +311,7 @@ document.getElementById("avatarFileInput").addEventListener("change",e=>{const f
 async function saveProfile(){const name=document.getElementById("editName").value.trim();const bio=document.getElementById("editBio").value.trim();if(!name){showToast("Name required");return}const btn=document.getElementById("saveProfileBtn");btn.disabled=true;btn.textContent="Saving...";try{let avatarUrl=pendingAvatarUrl;if(pendingAvatarFile) avatarUrl=await uploadToCloudinary(pendingAvatarFile);const{error}=await supabaseClient.from("profiles").upsert({user_id:currentUser.id,display_name:name,bio:bio,avatar_url:avatarUrl});if(error) throw error;closeEditModal();showToast("Profile updated");loadMyAvatar();openProfile(currentUser.id);loadMemes()}catch(err){alert(err.message)}btn.disabled=false;btn.textContent="Save"}
 function openDeleteAccountModal(){document.getElementById("deleteConfirmInput").value="";document.getElementById("deleteAccountModal").classList.add("open")}
 function closeDeleteAccountModal(){document.getElementById("deleteAccountModal").classList.remove("open")}
-async function confirmDeleteAccount(){if(document.getElementById("deleteConfirmInput").value.trim()!=="DELETE"){showToast("Type DELETE to confirm");return}if(!currentUser) return;let uid=currentUser.id;try{await supabaseClient.from("likes").delete().eq("user_id",uid);await supabaseClient.from("comments").delete().eq("user_id",uid);await supabaseClient.from("saves").delete().eq("user_id",uid);await supabaseClient.from("follows").delete().eq("follower_id",uid);await supabaseClient.from("follows").delete().eq("following_id",uid);await supabaseClient.from("notifications").delete().eq("user_id",uid);await supabaseClient.from("reports").delete().eq("reporter_id",uid);await supabaseClient.from("memes").delete().eq("user_id",uid);await supabaseClient.from("profiles").delete().eq("user_id",uid);closeDeleteAccountModal();await supabaseClient.auth.signOut();currentUser=null;showToast("Account deleted");goHome();loadMemes()}catch(e){alert(e.message)}}
+async function confirmDeleteAccount(){if(document.getElementById("deleteConfirmInput").value.trim()!=="DELETE"){showToast("Type DELETE to confirm");return}if(!currentUser) return;let uid=currentUser.id;try{await supabaseClient.from("likes").delete().eq("user_id",uid);await supabaseClient.from("comments").delete().eq("user_id",uid);await supabaseClient.from("saves").delete().eq("user_id",uid);await supabaseClient.from("follows").delete().eq("follower_id",uid);await supabaseClient.from("follows").delete().eq("following_id",uid);await supabaseClient.from("notifications").delete().eq("user_id",uid);await supabaseClient.from("meme_views").delete().eq("viewer_id","user:"+uid);await supabaseClient.from("reports").delete().eq("reporter_id",uid);await supabaseClient.from("memes").delete().eq("user_id",uid);await supabaseClient.from("profiles").delete().eq("user_id",uid);closeDeleteAccountModal();await supabaseClient.auth.signOut();currentUser=null;showToast("Account deleted");goHome();loadMemes()}catch(e){alert(e.message)}}
 setTimeout(()=>{document.getElementById("splash").classList.add("hide");setTimeout(()=>document.getElementById("splash").style.display="none",700)},5000);
 setInterval(()=>{if(homeScreen.style.display!=="none") loadMemes(true)},30000);
 setInterval(()=>{if(currentUser) loadNotifs()},30000);
