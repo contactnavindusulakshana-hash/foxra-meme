@@ -142,6 +142,19 @@ main{padding-bottom:90px}
 
 <div id="editModal"><div class="modal-box"><h3>Edit Profile</h3><div class="edit-avatar-wrap"><img id="editAvatarPreview" src="foxra-logo.png"><br><button type="button" onclick="document.getElementById('avatarFileInput').click()">Change Photo</button><input type="file" id="avatarFileInput" accept="image/*" style="display:none"><div id="avatarUploadStatus" style="font-size:11px;color:#aaa;margin-top:6px"></div></div><input id="editName" placeholder="Name" maxlength="30"><textarea id="editBio" placeholder="Bio..." maxlength="150"></textarea><div class="modal-row"><button class="btn-cancel" onclick="closeEditModal()">Cancel</button><button class="btn-post" id="saveProfileBtn" onclick="saveProfile()">Save</button></div></div></div>
 
+<div id="captionModal">
+  <div class="modal-box">
+    <h3>Create Post</h3>
+    <div id="previewMedia" class="preview-media"></div>
+    <div id="uploadStatus" style="font-size:12px;color:#aaa;margin:0 0 12px"></div>
+    <textarea id="captionInput" placeholder="Write a caption..." maxlength="1000"></textarea>
+    <div class="modal-row">
+      <button type="button" class="btn-cancel" onclick="closeCaptionModal()">Cancel</button>
+      <button type="button" class="btn-post" id="postBtn" onclick="confirmPost()">Post</button>
+    </div>
+  </div>
+</div>
+
 <div id="reportModal"><div class="modal-box"><h3>Report Post</h3><p style="color:#aaa;font-size:13px">Why are you reporting this?</p><select id="reportReason"><option>Sexual / Nudity</option><option>Child Abuse</option><option>Animal Abuse</option><option>Violence</option><option>Hate Speech</option><option>Spam / Scam</option><option>Other</option></select><textarea id="reportMsg" placeholder="Tell us more (optional)..."></textarea><div class="modal-row"><button class="btn-cancel" onclick="closeReportModal()">Cancel</button><button class="btn-post" style="background:#ff3040;color:#fff" onclick="submitReport()">Send Report</button></div></div></div>
 
 <div id="deleteModal"><div class="modal-box"><h3>Delete Post - Reason</h3><p style="color:#aaa;font-size:13px">User will get a notification with this reason.</p><select id="deleteReason"><option>Sexual Content</option><option>Child Abuse</option><option>Animal Abuse</option><option>Violence</option><option>Hate Speech</option><option>Spam</option><option>Violates Community Rules</option><option>Other</option></select><div class="modal-row"><button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button><button class="btn-post" style="background:#ff3040;color:#fff" onclick="confirmDeleteWithReason()">Delete and Notify</button></div></div></div></div>
@@ -205,14 +218,28 @@ function showAdminTab(t){adminTab=t;document.getElementById("tabPosts").style.ba
 function toggleAdminPanel(){if(!isAdmin()){showToast("Not admin");return}const p=document.getElementById("adminPanel");if(p.style.display==="block"){p.style.display="none";document.body.style.overflow="";return}p.style.display="block";document.body.style.overflow="hidden";document.getElementById("adminSearchInput").value="";renderAdminList();showAdminTab('posts');window.scrollTo({top:0})}
 async function loadAdminReports(){const q=(document.getElementById("adminSearchInput")?.value||"").trim().toLowerCase();const{data}=await supabaseClient.from("reports").select("*").order("created_at",{ascending:false}).limit(50);let filtered=data||[];if(q) filtered=filtered.filter(r=>((r.reason||"")+" "+(r.reporter_name||"")+" "+(r.message||"")).toLowerCase().includes(q));document.getElementById("adminReports").innerHTML=filtered.map(r=>'<div class="admin-item"><img src="'+(r.image_url||'foxra-logo.png')+'"><div class="admin-info"><b>Reason: '+escapeHtml(r.reason)+'</b><br><span style="color:#888">By '+escapeHtml(r.reporter_name)+' - '+escapeHtml(r.message||'')+'</span><br><small style="color:#666">'+timeAgo(r.created_at)+'</small></div><button class="admin-del" onclick="openDeleteModal(\''+r.meme_id+'\')">Delete Post</button></div>').join("")||"No reports yet"}
 async function uploadToCloudinary(file){
+  if(!file) throw new Error("Please select a file first.");
+  if(!CLOUD_NAME || !UPLOAD_PRESET) throw new Error("Cloudinary settings are missing.");
   const resourceType=file.type.startsWith("video/")?"video":"image";
-  const f=new FormData();
-  f.append("file",file);
-  f.append("upload_preset",UPLOAD_PRESET);
-  const r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/"+resourceType+"/upload",{method:"POST",body:f});
-  const d=await r.json();
-  if(!r.ok || !d.secure_url) throw new Error(d.error?.message||"Upload failed");
-  return d.secure_url;
+  const endpoint="https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/"+resourceType+"/upload";
+  const form=new FormData();
+  form.append("file",file);
+  form.append("upload_preset",UPLOAD_PRESET);
+  let response;
+  try{
+    response=await fetch(endpoint,{method:"POST",body:form});
+  }catch(networkError){
+    throw new Error("Could not reach Cloudinary. Check your internet connection or browser extensions, then try again.");
+  }
+  let result={};
+  try{result=await response.json()}catch(parseError){}
+  if(!response.ok || !result.secure_url){
+    const cloudinaryMessage=result?.error?.message || ("Cloudinary upload failed (HTTP "+response.status+").");
+    if(/preset/i.test(cloudinaryMessage)) throw new Error("Cloudinary rejected the upload preset. In Cloudinary, make sure 'foxra_meme' exists and is set to Unsigned.");
+    if(/not allowed|file size|too large/i.test(cloudinaryMessage)) throw new Error("Cloudinary rejected this file: "+cloudinaryMessage);
+    throw new Error(cloudinaryMessage);
+  }
+  return result.secure_url;
 }
 function isVideoPost(post){
   const url=String(post?.image_url||"").toLowerCase();
@@ -280,7 +307,10 @@ async function confirmPost(){
     showToast("Posted!");
     await sendNotifToFollowers(insertRes.data);
     loadMemes();
-  }catch(e){ alert(e.message); }
+  }catch(e){
+    console.error("Foxora post upload failed:",e);
+    alert("Upload failed: "+(e?.message||"Unknown error"));
+  }
   btn.disabled = false;
   btn.textContent = "Post";
 }
