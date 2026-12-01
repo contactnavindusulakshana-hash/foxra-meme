@@ -29,14 +29,15 @@ header{height:60px;position:sticky;top:0;z-index:100;display:flex;align-items:ce
 .google-btn svg{flex-shrink:0}
 .google-btn svg path{fill:inherit}
 #adminBtn svg{width:22px !important;height:22px !important}
-#userAvatar{width:32px;height:32px;border-radius:50%;object-fit:cover;display:none;border:1px solid #333}
+#userAvatar{width:32px;height:32px;border-radius:50%;object-fit:cover;display:block;border:1px solid #333;cursor:pointer}
 #fileInput{display:none}
 #captionModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:16px}
 #captionModal.open{display:flex}
 .modal-box{background:#111;border:1px solid #333;border-radius:14px;width:100%;max-width:420px;padding:18px}
 .modal-box h3{margin:0 0 10px}
 .modal-box img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000;margin-bottom:12px}
-.modal-box input{width:100%;height:42px;padding:0 12px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;outline:none;margin-bottom:12px}
+.modal-box input,.modal-box textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;outline:none;margin-bottom:12px;font-family:inherit}
+.modal-box textarea{height:70px;resize:none}
 .modal-row{display:flex;gap:8px}
 .modal-row button{flex:1;padding:12px;border-radius:8px;border:0;font-weight:700}
 .btn-post{background:#fff;color:#000}
@@ -53,18 +54,17 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .welcome-upload{margin-top:8px;background:#fff;color:#000;border:0;padding:13px 24px;border-radius:8px;font-weight:700;font-size:15px}
 .post{background:#000;border-bottom:1px solid var(--border);margin-bottom:4px}
 .post-header{display:flex;align-items:center;gap:10px;padding:10px 4px}
-.post-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid #333;background:#222}
+.post-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid #333;background:#222;cursor:pointer}
 .post-avatar img{width:100%;height:100%;object-fit:cover}
-.post-user{flex:1;min-width:0}
+.post-user{flex:1;min-width:0;cursor:pointer}
 .post-user b{font-size:14px;display:block;line-height:1.2}
 .post-user small{color:var(--muted);font-size:11px}
-.staff-badge{display:inline-flex !important;align-items:center;gap:3px;background:transparent !important;background-color:transparent !important;color:#0095f6 !important;font-size:11px;font-weight:800;padding:0 !important;margin-left:5px;vertical-align:middle;letter-spacing:.3px;border:none !important;box-shadow:none !important}
-.staff-badge svg{width:15px !important;height:15px !important;background:transparent !important}
-.staff-badge-small{display:inline-flex !important;align-items:center;gap:3px;background:transparent !important;background-color:transparent !important;color:#0095f6 !important;font-size:10px;font-weight:800;padding:0 !important;margin-left:4px;vertical-align:middle;border:none !important;box-shadow:none !important}
-.staff-badge-small svg{width:13px !important;height:13px !important;background:transparent !important}
+.staff-badge{display:inline-flex !important;align-items:center;gap:3px;background:transparent !important;color:#0095f6 !important;font-size:11px;font-weight:800;padding:0 !important;margin-left:5px;vertical-align:middle;letter-spacing:.3px;border:none !important}
+.staff-badge svg{width:15px !important;height:15px !important}
+.staff-badge-small{display:inline-flex !important;align-items:center;gap:3px;background:transparent !important;color:#0095f6 !important;font-size:10px;font-weight:800;padding:0 !important;margin-left:4px;vertical-align:middle;border:none !important}
+.staff-badge-small svg{width:13px !important;height:13px !important}
 .post-more{padding:6px}
 .post-more svg{width:20px;height:20px}
-.post-more svg circle{fill:#fff}
 .post-more svg path{fill:#ff3040}
 .post-img-wrap{position:relative;width:100%;background:#111;overflow:hidden;user-select:none}
 .post-img-wrap img{width:100%;height:auto;max-height:600px;object-fit:contain;display:block;background:#111}
@@ -112,6 +112,27 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .admin-del{background:#ff3040 !important;color:#fff !important;border:0 !important;padding:7px 10px !important;border-radius:6px !important;font-weight:700 !important;font-size:12px !important}
 .admin-title{display:flex;align-items:center;gap:6px;color:#0095f6}
 .admin-title svg{width:18px !important;height:18px !important}
+/* PROFILE */
+#profileScreen{display:none;max-width:470px;margin:0 auto;padding:0 0 40px}
+.profile-top{display:flex;gap:16px;padding:18px 14px 10px;align-items:center}
+.profile-top img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:1px solid #333;background:#222}
+.profile-stats{flex:1;display:flex;justify-content:space-around;text-align:center}
+.profile-stats b{display:block;font-size:16px}
+.profile-stats span{font-size:12px;color:#aaa}
+.profile-name{padding:0 14px;font-weight:700;font-size:15px}
+.profile-bio{padding:2px 14px 10px;color:#ccc;font-size:14px;line-height:1.4;white-space:pre-wrap}
+.profile-btns{display:flex;gap:8px;padding:0 14px 14px}
+.profile-btns button{flex:1;padding:9px;border-radius:8px;border:0;font-weight:700;font-size:13px}
+.btn-edit{background:#262626;color:#fff}
+.btn-follow{background:#0095f6;color:#fff}
+.btn-following{background:#262626;color:#fff}
+.btn-logout{background:#ff3040;color:#fff}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:0 2px}
+.profile-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#111;cursor:pointer}
+.follow-list-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #111}
+.follow-list-item img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.follow-list-item b{flex:1}
+.follow-list-item button{background:#262626;color:#fff;border:0;padding:7px 12px;border-radius:7px;font-weight:700}
 @media(max-width:600px){
 header{padding:0 10px;gap:8px}.logo-text{font-size:18px}.logo img{width:30px;height:30px}
 .header-search{display:none}.header-icons{gap:12px}.ad-banner a{width:92%}
@@ -132,7 +153,7 @@ main{padding:0}.post-img-wrap img{max-height:520px}
     <button onclick="openFilePicker()" title="Create"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
     <button id="savedBtn" onclick="toggleSavedFilter()" title="Saved"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></button>
     <button id="adminBtn" onclick="toggleAdminPanel()" title="Admin Panel" style="display:none"><svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path fill="#fff" d="M10 16.6l-3.6-3.6 1.4-1.4L10 13.8l5.6-5.6 1.4 1.4L10 16.6z"/></svg></button>
-    <img id="userAvatar" alt="">
+    <img id="userAvatar" alt="" onclick="openMyProfile()" style="display:none">
     <button id="loginBtn" class="google-btn" onclick="loginWithGoogle()"><svg viewBox="0 0 48 48" width="16" height="16"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.7-5.3l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.7 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.3 4.2-4.3 5.4l6.3 5.3C40.8 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Login with Google</span></button>
     <input type="file" id="fileInput" accept="image/*">
   </div>
@@ -146,6 +167,7 @@ main{padding:0}.post-img-wrap img{max-height:520px}
   <div id="adminStats" style="color:#aaa;font-size:13px;margin:10px 0"></div>
   <div id="adminList"></div>
 </div>
+
 <main id="homeScreen">
   <div class="filter-row">
     <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
@@ -156,6 +178,15 @@ main{padding:0}.post-img-wrap img{max-height:520px}
   <div id="feed"></div>
   <div id="loading" style="text-align:center;padding:20px;color:#888;display:none">Loading...</div>
 </main>
+
+<!-- PROFILE SCREEN -->
+<main id="profileScreen">
+  <button class="back-btn" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back</button>
+  <div id="profileContent"></div>
+  <div id="profileGrid" class="profile-grid"></div>
+  <div id="followList" style="display:none"></div>
+</main>
+
 <main id="watchScreen">
   <button class="back-btn" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back</button>
   <div id="detailPost"></div>
@@ -166,6 +197,7 @@ main{padding:0}.post-img-wrap img{max-height:520px}
   </div>
   <div id="moreMemes"></div>
 </main>
+
 <main id="welcomeScreen" style="display:none">
   <div class="welcome-content">
     <div class="welcome-logo">FOX<span>ORA</span></div>
@@ -173,250 +205,151 @@ main{padding:0}.post-img-wrap img{max-height:520px}
     <button class="welcome-upload google-btn" onclick="loginWithGoogle()"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.7-5.3l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.7 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.3 4.2-4.3 5.4l6.3 5.3C40.8 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
   </div>
 </main>
-<div id="captionModal">
+
+<div id="captionModal"><div class="modal-box"><h3>New Post</h3><img id="previewImg" alt=""><input id="captionInput" placeholder="Write a caption... #foxora" maxlength="150"><div class="modal-row"><button class="btn-cancel" onclick="closeCaptionModal()">Cancel</button><button class="btn-post" id="postBtn" onclick="confirmPost()">Post</button></div><div id="uploadStatus" style="text-align:center;font-size:12px;color:#aaa;margin-top:10px"></div></div></div>
+
+<!-- EDIT PROFILE MODAL -->
+<div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:16px">
   <div class="modal-box">
-    <h3>New Post</h3>
-    <img id="previewImg" alt="">
-    <input id="captionInput" placeholder="Write a caption... #foxora" maxlength="150">
-    <div class="modal-row">
-      <button class="btn-cancel" onclick="closeCaptionModal()">Cancel</button>
-      <button class="btn-post" id="postBtn" onclick="confirmPost()">Post</button>
-    </div>
-    <div id="uploadStatus" style="text-align:center;font-size:12px;color:#aaa;margin-top:10px"></div>
+    <h3>Edit Profile</h3>
+    <input id="editName" placeholder="Name" maxlength="30">
+    <textarea id="editBio" placeholder="Bio..." maxlength="150"></textarea>
+    <input id="editAvatar" placeholder="Profile picture URL (optional)">
+    <div class="modal-row"><button class="btn-cancel" onclick="closeEditModal()">Cancel</button><button class="btn-post" onclick="saveProfile()">Save</button></div>
   </div>
 </div>
+
 <div id="toast"></div>
 <script>
 const SUPABASE_URL = "https://rhaysfldyafivxrasijg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx";
 const CLOUD_NAME = "stcvpuk9";
 const UPLOAD_PRESET = "foxra_meme";
-const ADMIN_EMAILS = [
-  "contact.navindusulakshana@gmail.com",
-  "your2nd@gmail.com"
-];
-function isAdmin(){
-  if(!currentUser || !currentUser.email) return false;
-  return ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim());
-}
-function isStaffEmail(email){
-  if(!email) return false;
-  return ADMIN_EMAILS.includes(email.toLowerCase().trim());
-}
+const ADMIN_EMAILS = ["contact.navindusulakshana@gmail.com","your2nd@gmail.com"];
+function isAdmin(){ if(!currentUser || !currentUser.email) return false; return ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim()); }
+function isStaffEmail(email){ if(!email) return false; return ADMIN_EMAILS.includes(email.toLowerCase().trim()); }
 function tickSVG(){ return '<svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path fill="#fff" d="M10 16.6l-3.6-3.6 1.4-1.4L10 13.8l5.6-5.6 1.4 1.4L10 16.6z"/></svg>'; }
-function staffBadgeHTML(email){
-  return isStaffEmail(email) ? `<span class="staff-badge">${tickSVG()} STAFF</span>` : "";
-}
-function staffBadgeSmall(email){
-  return isStaffEmail(email) ? `<span class="staff-badge-small">${tickSVG()} STAFF</span>` : "";
-}
+function staffBadgeHTML(email){ return isStaffEmail(email) ? `<span class="staff-badge">${tickSVG()} STAFF</span>` : ""; }
+function staffBadgeSmall(email){ return isStaffEmail(email) ? `<span class="staff-badge-small">${tickSVG()} STAFF</span>` : ""; }
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let currentUser = null;
-let memes = [];
-let currentMemeId = null;
-let currentFilter = 'all';
-let showSavedOnly = false;
-let pendingFile = null;
-const fileInput = document.getElementById("fileInput");
-const feedEl = document.getElementById("feed");
-const homeScreen = document.getElementById("homeScreen");
-const watchScreen = document.getElementById("watchScreen");
-const welcomeScreen = document.getElementById("welcomeScreen");
-const topAd = document.getElementById("topAd");
-const loginBtn = document.getElementById("loginBtn");
-const userAvatar = document.getElementById("userAvatar");
-const savedBtn = document.getElementById("savedBtn");
-const GOOGLE_SVG = '<svg viewBox="0 0 48 48" width="16" height="16"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.7-5.3l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.7 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.3 4.2-4.3 5.4l6.3 5.3C40.8 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
-function showToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>t.style.display="none",2500); }
+let currentUser=null, memes=[], currentMemeId=null, currentFilter='all', showSavedOnly=false, pendingFile=null, currentProfileId=null, currentProfileData=null;
+const fileInput=document.getElementById("fileInput"), feedEl=document.getElementById("feed"), homeScreen=document.getElementById("homeScreen"), watchScreen=document.getElementById("watchScreen"), welcomeScreen=document.getElementById("welcomeScreen"), topAd=document.getElementById("topAd"), loginBtn=document.getElementById("loginBtn"), userAvatar=document.getElementById("userAvatar"), savedBtn=document.getElementById("savedBtn"), profileScreen=document.getElementById("profileScreen");
+const GOOGLE_SVG='<svg viewBox="0 0 48 48" width="16" height="16"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.7-5.3l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.7 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.3 4.2-4.3 5.4l6.3 5.3C40.8 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+function showToast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; setTimeout(()=>t.style.display="none",2500); }
 function heartSVG(){return '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'}
 function heartOutline(){return '<svg viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>'}
 function commentSVG(){return '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>'}
 function shareSVG(){return '<svg viewBox="0 0 24 24"><path d="M14 9V5l7 7-7 7v-4c-5 0-8.5 1.6-11 5 1-5 4-10 11-11z"/></svg>'}
 function saveSVG(f){return f?'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>'}
-function moreSVG(){return '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'}
 function deleteSVG(){return '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'}
-async function loginWithGoogle(){
-  const redirectUrl = "https://foxora-lk.github.io/feed/";
-  const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl } });
-  if(error) alert(error.message);
-}
-async function logout(){ await supabaseClient.auth.signOut(); currentUser=null; updateLoginUI(); loadMemes(); }
-async function checkUser(){ const { data } = await supabaseClient.auth.getUser(); currentUser = data.user || null; updateLoginUI(); }
-function updateLoginUI(){
-  const adminBtn=document.getElementById("adminBtn");
-  const adminPanel=document.getElementById("adminPanel");
-  if(currentUser){
-    loginBtn.innerHTML = "Logout"; loginBtn.onclick = logout;
-    if(isAdmin()){ adminBtn.style.display="flex"; } else { adminBtn.style.display="none"; if(adminPanel) adminPanel.style.display="none"; }
-    if(currentUser.user_metadata?.avatar_url){ userAvatar.src=currentUser.user_metadata.avatar_url; userAvatar.style.display="block"; }
-    else if(currentUser.user_metadata?.picture){ userAvatar.src=currentUser.user_metadata.picture; userAvatar.style.display="block"; }
-  } else { loginBtn.innerHTML = GOOGLE_SVG + "<span>Login with Google</span>"; loginBtn.onclick=loginWithGoogle; userAvatar.style.display="none"; adminBtn.style.display="none"; if(adminPanel) adminPanel.style.display="none"; }
-}
-function toggleAdminPanel(){
-  if(!isAdmin()){ showToast("Not an admin"); return; }
-  const p=document.getElementById("adminPanel");
-  if(p.style.display==="block"){ p.style.display="none"; return; }
-  p.style.display="block";
-  document.getElementById("adminStats").innerHTML = `Total Posts: <b style="color:#fff">${memes.length}</b> | Total Likes: <b style="color:#fff">${memes.reduce((a,m)=>a+(m.likes_count||0),0)}</b> | Logged in as: <b style="color:#0095f6">ADMIN</b>`;
-  document.getElementById("adminList").innerHTML = memes.slice(0,30).map(m=>`<div class="admin-item"><img src="${m.image_url}"><div class="admin-info"><b>${escapeHtml(m.user_name||"user")}${staffBadgeSmall(m.user_email)}</b><br><span style="color:#888">${escapeHtml((m.caption||"").slice(0,45))}</span><br><span style="color:#666;font-size:11px">${escapeHtml(m.user_email||"")}</span></div><button class="admin-del" onclick="if(confirm('Delete this post as Admin?')) deleteMeme('${m.id}')">Delete</button></div>`).join("") || "No posts yet";
-  p.scrollIntoView({behavior:"smooth"});
-}
-async function uploadToCloudinary(file){
-  const form=new FormData(); form.append("file",file); form.append("upload_preset",UPLOAD_PRESET);
-  const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:"POST",body:form});
-  const data=await res.json();
-  if(!data.secure_url) throw new Error("Cloudinary upload failed - check Cloud Name + Preset is Unsigned");
-  return data.secure_url;
-}
-function openFilePicker(){ if(!currentUser){ showToast("Login with Google first"); loginWithGoogle(); return; } fileInput.click(); }
-fileInput.addEventListener("change",e=>{
-  const file=e.target.files[0]; if(!file) return; pendingFile=file;
-  document.getElementById("previewImg").src=URL.createObjectURL(file);
-  document.getElementById("captionInput").value=""; document.getElementById("uploadStatus").textContent="";
-  document.getElementById("captionModal").classList.add("open"); fileInput.value="";
-});
+async function loginWithGoogle(){ const redirectUrl="https://foxora-lk.github.io/feed/"; const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectUrl}}); if(error) alert(error.message); }
+async function logout(){ await supabaseClient.auth.signOut(); currentUser=null; updateLoginUI(); goHome(); loadMemes(); showToast("Logged out"); }
+async function checkUser(){ const {data}=await supabaseClient.auth.getUser(); currentUser=data.user||null; if(currentUser) await ensureProfile(); updateLoginUI(); }
+async function ensureProfile(){ if(!currentUser) return; const {data}=await supabaseClient.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle(); if(!data){ await supabaseClient.from("profiles").insert({user_id:currentUser.id, display_name: currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||currentUser.email.split("@")[0], avatar_url: currentUser.user_metadata?.avatar_url||currentUser.user_metadata?.picture||"foxra-logo.png", bio:""}); } }
+function updateLoginUI(){ const adminBtn=document.getElementById("adminBtn"), adminPanel=document.getElementById("adminPanel"); if(currentUser){ loginBtn.style.display="none"; if(isAdmin()) adminBtn.style.display="flex"; else {adminBtn.style.display="none"; if(adminPanel) adminPanel.style.display="none";} userAvatar.src=currentUser.user_metadata?.avatar_url||currentUser.user_metadata?.picture||"foxra-logo.png"; userAvatar.style.display="block"; loadMyAvatar(); } else { loginBtn.innerHTML=GOOGLE_SVG+"<span>Login with Google</span>"; loginBtn.onclick=loginWithGoogle; loginBtn.style.display="flex"; userAvatar.style.display="none"; adminBtn.style.display="none"; if(adminPanel) adminPanel.style.display="none"; } }
+async function loadMyAvatar(){ if(!currentUser) return; const {data}=await supabaseClient.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle(); if(data?.avatar_url) userAvatar.src=data.avatar_url; }
+function toggleAdminPanel(){ if(!isAdmin()){showToast("Not an admin");return;} const p=document.getElementById("adminPanel"); if(p.style.display==="block"){p.style.display="none";return;} p.style.display="block"; document.getElementById("adminStats").innerHTML=`Total Posts: <b style="color:#fff">${memes.length}</b> | Total Likes: <b style="color:#fff">${memes.reduce((a,m)=>a+(m.likes_count||0),0)}</b> | Logged in as: <b style="color:#0095f6">ADMIN</b>`; document.getElementById("adminList").innerHTML=memes.slice(0,30).map(m=>`<div class="admin-item"><img src="${m.image_url}"><div class="admin-info"><b>${escapeHtml(m.user_name||"user")}${staffBadgeSmall(m.user_email)}</b><br><span style="color:#888">${escapeHtml((m.caption||"").slice(0,45))}</span><br><span style="color:#666;font-size:11px">${escapeHtml(m.user_email||"")}</span></div><button class="admin-del" onclick="if(confirm('Delete this post as Admin?')) deleteMeme('${m.id}')">Delete</button></div>`).join("")||"No posts yet"; p.scrollIntoView({behavior:"smooth"}); }
+async function uploadToCloudinary(file){ const form=new FormData(); form.append("file",file); form.append("upload_preset",UPLOAD_PRESET); const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:"POST",body:form}); const data=await res.json(); if(!data.secure_url) throw new Error("Cloudinary upload failed"); return data.secure_url; }
+function openFilePicker(){ if(!currentUser){showToast("Login with Google first"); loginWithGoogle(); return;} fileInput.click(); }
+fileInput.addEventListener("change",e=>{ const file=e.target.files[0]; if(!file) return; pendingFile=file; document.getElementById("previewImg").src=URL.createObjectURL(file); document.getElementById("captionInput").value=""; document.getElementById("uploadStatus").textContent=""; document.getElementById("captionModal").classList.add("open"); fileInput.value=""; });
 function closeCaptionModal(){ document.getElementById("captionModal").classList.remove("open"); pendingFile=null; }
-async function confirmPost(){
-  if(!pendingFile) return;
-  const caption=document.getElementById("captionInput").value.trim();
-  const btn=document.getElementById("postBtn"); btn.disabled=true; btn.textContent="Uploading...";
-  document.getElementById("uploadStatus").textContent="Uploading...";
-  try{
-    const image_url=await uploadToCloudinary(pendingFile);
-    const { error }=await supabaseClient.from("memes").insert({ user_id: currentUser.id, user_email: currentUser.email, user_name: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email.split("@")[0], user_avatar: currentUser.user_metadata?.avatar_url || currentUser.user_metadata?.picture || "foxra-logo.png", image_url: image_url, caption: caption });
-    if(error) throw error;
-    closeCaptionModal(); showToast("Posted on FOXORA!"); loadMemes();
-  }catch(err){ alert(err.message); }
-  btn.disabled=false; btn.textContent="Post";
-}
-async function loadMemes(){
-  document.getElementById("loading").style.display="block";
-  const { data, error }=await supabaseClient.from("memes").select("*").order("created_at",{ascending:false});
-  if(error){ document.getElementById("loading").style.display="none"; console.log(error); return; }
-  memes=data||[];
-  for(let m of memes){
-    const { count: likeCount }=await supabaseClient.from("likes").select("*",{count:"exact",head:true}).eq("meme_id",m.id);
-    m.likes_count=likeCount||0;
-    const { data: cmts }=await supabaseClient.from("comments").select("*").eq("meme_id",m.id).order("created_at",{ascending:true});
-    m.comments=cmts||[];
-    if(currentUser){
-      const { data: myLike }=await supabaseClient.from("likes").select("*").eq("meme_id",m.id).eq("user_id",currentUser.id).maybeSingle();
-      m.liked=!!myLike;
-      const { data: mySave }=await supabaseClient.from("saves").select("*").eq("meme_id",m.id).eq("user_id",currentUser.id).maybeSingle();
-      m.saved=!!mySave;
-    } else { m.liked=false; m.saved=false; }
-  }
-  document.getElementById("loading").style.display="none"; renderFeed();
-}
-function getFiltered(){
-  let list=[...memes];
-  const q=document.getElementById("searchInput")?.value.trim().toLowerCase()||"";
-  if(q) list=list.filter(m=>(m.caption||"").toLowerCase().includes(q)||(m.user_name||"").toLowerCase().includes(q));
-  if(showSavedOnly) list=list.filter(m=>m.saved);
-  if(currentFilter==='liked') list.sort((a,b)=>(b.likes_count||0)-(a.likes_count||0));
-  if(currentFilter==='saved') list=list.filter(m=>m.saved);
-  return list;
-}
+async function confirmPost(){ if(!pendingFile) return; const caption=document.getElementById("captionInput").value.trim(); const btn=document.getElementById("postBtn"); btn.disabled=true; btn.textContent="Uploading..."; document.getElementById("uploadStatus").textContent="Uploading..."; try{ const image_url=await uploadToCloudinary(pendingFile); const {data:prof}=await supabaseClient.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle(); const {error}=await supabaseClient.from("memes").insert({user_id:currentUser.id, user_email:currentUser.email, user_name: prof?.display_name||currentUser.user_metadata?.full_name||currentUser.email.split("@")[0], user_avatar: prof?.avatar_url||currentUser.user_metadata?.avatar_url||"foxra-logo.png", image_url, caption}); if(error) throw error; closeCaptionModal(); showToast("Posted on FOXORA!"); loadMemes(); }catch(err){alert(err.message);} btn.disabled=false; btn.textContent="Post"; }
+async function loadMemes(){ document.getElementById("loading").style.display="block"; const {data,error}=await supabaseClient.from("memes").select("*").order("created_at",{ascending:false}); if(error){document.getElementById("loading").style.display="none"; return;} memes=data||[]; for(let m of memes){ const {count:likeCount}=await supabaseClient.from("likes").select("*",{count:"exact",head:true}).eq("meme_id",m.id); m.likes_count=likeCount||0; const {data:cmts}=await supabaseClient.from("comments").select("*").eq("meme_id",m.id).order("created_at",{ascending:true}); m.comments=cmts||[]; if(currentUser){ const {data:myLike}=await supabaseClient.from("likes").select("*").eq("meme_id",m.id).eq("user_id",currentUser.id).maybeSingle(); m.liked=!!myLike; const {data:mySave}=await supabaseClient.from("saves").select("*").eq("meme_id",m.id).eq("user_id",currentUser.id).maybeSingle(); m.saved=!!mySave; } else {m.liked=false;m.saved=false;} } document.getElementById("loading").style.display="none"; renderFeed(); }
+function getFiltered(){ let list=[...memes]; const q=document.getElementById("searchInput")?.value.trim().toLowerCase()||""; if(q) list=list.filter(m=>(m.caption||"").toLowerCase().includes(q)||(m.user_name||"").toLowerCase().includes(q)); if(showSavedOnly) list=list.filter(m=>m.saved); if(currentFilter==='liked') list.sort((a,b)=>(b.likes_count||0)-(a.likes_count||0)); if(currentFilter==='saved') list=list.filter(m=>m.saved); return list; }
 function setFilter(f,btn){ currentFilter=f; showSavedOnly=false; document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); savedBtn.classList.remove('active'); renderFeed(); }
 function toggleSavedFilter(){ showSavedOnly=!showSavedOnly; savedBtn.classList.toggle('active',showSavedOnly); renderFeed(); }
 function timeAgo(ts){ const d=Date.now()-new Date(ts).getTime(); const h=Math.floor(d/3600000); if(h<1) return Math.max(1,Math.floor(d/60000))+"m ago"; if(h<24) return h+"h ago"; return Math.floor(h/24)+"d ago"; }
-function createPost(m){
-  const div=document.createElement("div"); div.className="post";
-  const commentsHtml=(m.comments||[]).slice(-2).map(c=>`<div class="comment-item"><b>${escapeHtml(c.user_name||"user")}</b> ${escapeHtml(c.text)}</div>`).join("");
-  const isOwner=(currentUser && currentUser.id===m.user_id) || isAdmin();
-  const staffBadge = staffBadgeHTML(m.user_email);
-  div.innerHTML=`
-    <div class="post-header">
-      <div class="post-avatar"><img src="${m.user_avatar||'foxra-logo.png'}" alt=""></div>
-      <div class="post-user"><b>${escapeHtml(m.user_name||"foxora")}${staffBadge}</b><small>${timeAgo(m.created_at)}</small></div>
-      ${isOwner?`<div class="post-more" onclick="event.stopPropagation(); if(confirm('Delete this post?')) deleteMeme('${m.id}')">${deleteSVG()}</div>`:``}
-    </div>
-    <div class="post-img-wrap" ondblclick="doubleTapLike('${m.id}', this)">
-      <img src="${m.image_url}" alt="post" onclick="openDetail('${m.id}')" loading="lazy">
-      <div class="big-heart">${heartSVG()}</div>
-    </div>
-    <div class="post-actions">
-      <button class="${m.liked?'liked':''}" onclick="toggleLike('${m.id}')">${m.liked?heartSVG():heartOutline()}</button>
-      <button onclick="focusComment('${m.id}')">${commentSVG()}</button>
-      <button onclick="shareMeme('${m.id}')">${shareSVG()}</button>
-      <div class="spacer"></div>
-      <button onclick="toggleSave('${m.id}')">${saveSVG(m.saved)}</button>
-    </div>
-    <div class="likes">${m.likes_count||0} likes</div>
-    <div class="caption"><b>${escapeHtml(m.user_name||"foxora")}${staffBadge}</b> ${escapeHtml(m.caption||"")} #foxora</div>
-    <div class="comment-list">${commentsHtml}</div>
-    ${m.comments && m.comments.length>2?`<div class="comments-link" onclick="openDetail('${m.id}')">View all ${m.comments.length} comments</div>`:``}
-    <div class="add-comment">
-      <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
-      <input id="input-${m.id}" placeholder="Add a comment..." onkeydown="if(event.key==='Enter') addComment('${m.id}')">
-      <button id="postbtn-${m.id}" onclick="addComment('${m.id}')">Post</button>
-    </div>
-    <div class="post-time">${timeAgo(m.created_at).toUpperCase()}</div>
-  `;
-  setTimeout(()=>{ const inp=div.querySelector(`#input-${m.id}`); const btn=div.querySelector(`#postbtn-${m.id}`); if(inp) inp.addEventListener("input",()=>{ btn.style.display=inp.value.trim()?"block":"none" }) },0);
-  return div;
-}
+function createPost(m){ const div=document.createElement("div"); div.className="post"; const commentsHtml=(m.comments||[]).slice(-2).map(c=>`<div class="comment-item"><b>${escapeHtml(c.user_name||"user")}</b> ${escapeHtml(c.text)}</div>`).join(""); const isOwner=(currentUser && currentUser.id===m.user_id)||isAdmin(); const staffBadge=staffBadgeHTML(m.user_email); div.innerHTML=`<div class="post-header"><div class="post-avatar" onclick="openProfile('${m.user_id}')"><img src="${m.user_avatar||'foxra-logo.png'}"></div><div class="post-user" onclick="openProfile('${m.user_id}')"><b>${escapeHtml(m.user_name||"foxora")}${staffBadge}</b><small>${timeAgo(m.created_at)}</small></div>${isOwner?`<div class="post-more" onclick="event.stopPropagation(); if(confirm('Delete this post?')) deleteMeme('${m.id}')">${deleteSVG()}</div>`:``}</div><div class="post-img-wrap" ondblclick="doubleTapLike('${m.id}',this)"><img src="${m.image_url}" onclick="openDetail('${m.id}')" loading="lazy"><div class="big-heart">${heartSVG()}</div></div><div class="post-actions"><button class="${m.liked?'liked':''}" onclick="toggleLike('${m.id}')">${m.liked?heartSVG():heartOutline()}</button><button onclick="focusComment('${m.id}')">${commentSVG()}</button><button onclick="shareMeme('${m.id}')">${shareSVG()}</button><div class="spacer"></div><button onclick="toggleSave('${m.id}')">${saveSVG(m.saved)}</button></div><div class="likes">${m.likes_count||0} likes</div><div class="caption"><b>${escapeHtml(m.user_name||"foxora")}${staffBadge}</b> ${escapeHtml(m.caption||"")} #foxora</div><div class="comment-list">${commentsHtml}</div>${m.comments&&m.comments.length>2?`<div class="comments-link" onclick="openDetail('${m.id}')">View all ${m.comments.length} comments</div>`:``}<div class="add-comment"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg><input id="input-${m.id}" placeholder="Add a comment..." onkeydown="if(event.key==='Enter') addComment('${m.id}')"><button id="postbtn-${m.id}" onclick="addComment('${m.id}')">Post</button></div><div class="post-time">${timeAgo(m.created_at).toUpperCase()}</div>`; setTimeout(()=>{const inp=div.querySelector(`#input-${m.id}`); const btn=div.querySelector(`#postbtn-${m.id}`); if(inp) inp.addEventListener("input",()=>{btn.style.display=inp.value.trim()?"block":"none"})},0); return div; }
 function escapeHtml(s){ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
-function renderFeed(){
-  const list=getFiltered();
-  if(memes.length===0){ homeScreen.style.display="none"; welcomeScreen.style.display="flex"; watchScreen.style.display="none"; topAd.style.display="block"; return; }
-  welcomeScreen.style.display="none"; homeScreen.style.display="block"; watchScreen.style.display="none"; topAd.style.display="block";
-  feedEl.innerHTML="";
-  if(!list.length){ feedEl.innerHTML='<div class="empty-feed">No posts found<br>Try another search or filter.</div>'; return; }
-  list.forEach((m,i)=>{
-    feedEl.appendChild(createPost(m));
-    if(i===1){ const ad=document.createElement("div"); ad.innerHTML=`<div class="sponsored">Sponsored</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png" alt="Ad"></a></div>`; feedEl.appendChild(ad); }
-  });
-}
-async function toggleLike(id){
-  if(!currentUser){ showToast("Login with Google first"); loginWithGoogle(); return; }
-  const m=memes.find(x=>x.id===id); if(!m) return;
-  if(m.liked){ await supabaseClient.from("likes").delete().eq("meme_id",id).eq("user_id",currentUser.id); }
-  else { await supabaseClient.from("likes").insert({ meme_id:id, user_id:currentUser.id }); }
-  loadMemes(); if(currentMemeId) setTimeout(renderDetail,300);
-}
-function doubleTapLike(id,wrap){
-  const heart=wrap.querySelector(".big-heart"); heart.classList.add("show"); setTimeout(()=>heart.classList.remove("show"),700);
-  const m=memes.find(x=>x.id===id); if(m && !m.liked) toggleLike(id);
-}
-async function toggleSave(id){
-  if(!currentUser){ showToast("Login first"); loginWithGoogle(); return; }
-  const m=memes.find(x=>x.id===id); if(!m) return;
-  if(m.saved){ await supabaseClient.from("saves").delete().eq("meme_id",id).eq("user_id",currentUser.id); }
-  else { await supabaseClient.from("saves").insert({ meme_id:id, user_id:currentUser.id }); }
-  loadMemes(); if(currentMemeId) setTimeout(renderDetail,300);
-}
-function focusComment(id){ const inp=document.getElementById(`input-${id}`); if(inp){ inp.focus(); inp.scrollIntoView({behavior:"smooth",block:"center"}) } else openDetail(id); }
-async function addComment(id){
-  if(!currentUser){ showToast("Login first"); loginWithGoogle(); return; }
-  const inp=document.getElementById(`input-${id}`); if(!inp||!inp.value.trim()) return;
-  await supabaseClient.from("comments").insert({ meme_id:id, user_id:currentUser.id, user_name: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email.split("@")[0], text: inp.value.trim() });
-  inp.value=""; loadMemes(); if(currentMemeId) setTimeout(renderDetail,300);
-}
-async function shareMeme(id){
-  const m=memes.find(x=>x.id===id); if(!m) return;
-  if(navigator.share){ try{ await navigator.share({title:"FOXORA", text:m.caption||"Check this post on FOXORA", url:m.image_url}); }catch(e){} }
-  else { await navigator.clipboard.writeText(m.image_url); showToast("Link copied!"); }
-}
-async function deleteMeme(id){
-  const m=memes.find(x=>x.id===id);
-  const canDelete = currentUser && (currentUser.id===m?.user_id || isAdmin());
-  if(!canDelete){ showToast("Only owner or admin can delete"); return; }
-  const { error }=await supabaseClient.from("memes").delete().eq("id",id);
-  if(error) alert(error.message); else { showToast("Deleted"); if(currentMemeId===id) currentMemeId=null; loadMemes(); }
-}
-function openDetail(id){ currentMemeId=id; homeScreen.style.display="none"; watchScreen.style.display="block"; topAd.style.display="none"; welcomeScreen.style.display="none"; renderDetail(); }
-function renderDetail(){
-  const m=memes.find(x=>x.id===currentMemeId); if(!m) return;
-  document.getElementById("detailPost").innerHTML=""; document.getElementById("detailPost").appendChild(createPost(m));
-  const more=document.getElementById("moreMemes"); more.innerHTML='<div style="padding:16px 4px 8px;font-weight:700">More posts</div>';
-  memes.filter(x=>x.id!==currentMemeId).slice(0,5).forEach(x=>more.appendChild(createPost(x)));
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function goHome(){ currentMemeId=null; renderFeed(); }
+function renderFeed(){ const list=getFiltered(); if(memes.length===0){homeScreen.style.display="none"; welcomeScreen.style.display="flex"; watchScreen.style.display="none"; profileScreen.style.display="none"; topAd.style.display="block"; return;} welcomeScreen.style.display="none"; homeScreen.style.display="block"; watchScreen.style.display="none"; profileScreen.style.display="none"; topAd.style.display="block"; feedEl.innerHTML=""; if(!list.length){feedEl.innerHTML='<div class="empty-feed">No posts found</div>'; return;} list.forEach((m,i)=>{ feedEl.appendChild(createPost(m)); if(i===1){const ad=document.createElement("div"); ad.innerHTML=`<div class="sponsored">Sponsored</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png"></a></div>`; feedEl.appendChild(ad);} }); }
+async function toggleLike(id){ if(!currentUser){showToast("Login first"); loginWithGoogle(); return;} const m=memes.find(x=>x.id===id); if(!m) return; if(m.liked){await supabaseClient.from("likes").delete().eq("meme_id",id).eq("user_id",currentUser.id);} else {await supabaseClient.from("likes").insert({meme_id:id,user_id:currentUser.id});} loadMemes(); if(currentMemeId) setTimeout(renderDetail,300); }
+function doubleTapLike(id,wrap){ const heart=wrap.querySelector(".big-heart"); heart.classList.add("show"); setTimeout(()=>heart.classList.remove("show"),700); const m=memes.find(x=>x.id===id); if(m && !m.liked) toggleLike(id); }
+async function toggleSave(id){ if(!currentUser){showToast("Login first"); loginWithGoogle(); return;} const m=memes.find(x=>x.id===id); if(!m) return; if(m.saved){await supabaseClient.from("saves").delete().eq("meme_id",id).eq("user_id",currentUser.id);} else {await supabaseClient.from("saves").insert({meme_id:id,user_id:currentUser.id});} loadMemes(); if(currentMemeId) setTimeout(renderDetail,300); }
+function focusComment(id){ const inp=document.getElementById(`input-${id}`); if(inp){inp.focus(); inp.scrollIntoView({behavior:"smooth",block:"center"})} else openDetail(id); }
+async function addComment(id){ if(!currentUser){showToast("Login first"); loginWithGoogle(); return;} const inp=document.getElementById(`input-${id}`); if(!inp||!inp.value.trim()) return; await supabaseClient.from("comments").insert({meme_id:id,user_id:currentUser.id,user_name: currentUser.user_metadata?.full_name||currentUser.email.split("@")[0],text:inp.value.trim()}); inp.value=""; loadMemes(); if(currentMemeId) setTimeout(renderDetail,300); }
+async function shareMeme(id){ const m=memes.find(x=>x.id===id); if(!m) return; if(navigator.share){try{await navigator.share({title:"FOXORA",text:m.caption||"Check this on FOXORA",url:m.image_url});}catch(e){}} else {await navigator.clipboard.writeText(m.image_url); showToast("Link copied!");} }
+async function deleteMeme(id){ const m=memes.find(x=>x.id===id); const canDelete=currentUser&&(currentUser.id===m?.user_id||isAdmin()); if(!canDelete){showToast("Only owner or admin");return;} const {error}=await supabaseClient.from("memes").delete().eq("id",id); if(error) alert(error.message); else {showToast("Deleted"); if(currentMemeId===id) currentMemeId=null; loadMemes(); if(currentProfileId) openProfile(currentProfileId);} }
+function openDetail(id){ currentMemeId=id; homeScreen.style.display="none"; watchScreen.style.display="block"; topAd.style.display="none"; welcomeScreen.style.display="none"; profileScreen.style.display="none"; renderDetail(); }
+function renderDetail(){ const m=memes.find(x=>x.id===currentMemeId); if(!m) return; document.getElementById("detailPost").innerHTML=""; document.getElementById("detailPost").appendChild(createPost(m)); const more=document.getElementById("moreMemes"); more.innerHTML='<div style="padding:16px 4px 8px;font-weight:700">More posts</div>'; memes.filter(x=>x.id!==currentMemeId).slice(0,5).forEach(x=>more.appendChild(createPost(x))); window.scrollTo({top:0,behavior:"smooth"}); }
+function goHome(){ currentMemeId=null; currentProfileId=null; renderFeed(); }
 async function downloadCurrent(){ const m=memes.find(x=>x.id===currentMemeId); if(!m) return; const a=document.createElement("a"); a.href=m.image_url; a.download="foxora-post.jpg"; a.target="_blank"; a.click(); }
 async function shareCurrent(){ if(currentMemeId) shareMeme(currentMemeId); }
 async function deleteCurrent(){ if(!currentMemeId) return; if(!confirm("Delete this post?")) return; await deleteMeme(currentMemeId); goHome(); }
+
+/* ===== PROFILE + FOLLOW SYSTEM ===== */
+function openMyProfile(){ if(!currentUser){loginWithGoogle();return;} openProfile(currentUser.id); }
+async function openProfile(userId){
+  currentProfileId=userId;
+  homeScreen.style.display="none"; watchScreen.style.display="none"; welcomeScreen.style.display="none"; profileScreen.style.display="block"; topAd.style.display="none";
+  document.getElementById("followList").style.display="none"; document.getElementById("profileGrid").style.display="grid";
+  // get profile
+  let {data:prof}=await supabaseClient.from("profiles").select("*").eq("user_id",userId).maybeSingle();
+  // fallback from memes
+  let fallback=memes.find(m=>m.user_id===userId);
+  let userEmail=fallback?.user_email||"";
+  if(!prof) prof={user_id:userId, display_name: fallback?.user_name||"foxora user", avatar_url: fallback?.user_avatar||"foxra-logo.png", bio:""};
+  currentProfileData=prof;
+  const userPosts=memes.filter(m=>m.user_id===userId);
+  const {count:followersCount}=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("following_id",userId);
+  const {count:followingCount}=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",userId);
+  let isFollowing=false;
+  if(currentUser && currentUser.id!==userId){ const {data:f}=await supabaseClient.from("follows").select("*").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle(); isFollowing=!!f; }
+  const isMe=currentUser && currentUser.id===userId;
+  document.getElementById("profileContent").innerHTML=`
+    <div class="profile-top">
+      <img src="${prof.avatar_url||'foxra-logo.png'}">
+      <div class="profile-stats">
+        <div><b>${userPosts.length}</b><span>Posts</span></div>
+        <div onclick="showFollowList('followers','${userId}')" style="cursor:pointer"><b>${followersCount||0}</b><span>Followers</span></div>
+        <div onclick="showFollowList('following','${userId}')" style="cursor:pointer"><b>${followingCount||0}</b><span>Following</span></div>
+      </div>
+    </div>
+    <div class="profile-name">${escapeHtml(prof.display_name)} ${staffBadgeHTML(userEmail)}</div>
+    <div class="profile-bio">${escapeHtml(prof.bio||"")}</div>
+    <div class="profile-btns">
+      ${isMe?`<button class="btn-edit" onclick="openEditModal()">Edit Profile</button><button class="btn-logout" onclick="logout()">Logout</button>`
+      : currentUser?`<button class="${isFollowing?'btn-following':'btn-follow'}" onclick="toggleFollow('${userId}')">${isFollowing?'Following':'Follow'}</button>`
+      : `<button class="btn-follow" onclick="loginWithGoogle()">Follow</button>`}
+    </div>
+  `;
+  document.getElementById("profileGrid").innerHTML=userPosts.map(p=>`<img src="${p.image_url}" onclick="openDetail('${p.id}')">`).join("") || '<div style="grid-column:1/-1;text-align:center;color:#888;padding:30px">No posts yet</div>';
+  window.scrollTo({top:0});
+}
+async function toggleFollow(targetId){
+  if(!currentUser){loginWithGoogle();return;}
+  const {data}=await supabaseClient.from("follows").select("*").eq("follower_id",currentUser.id).eq("following_id",targetId).maybeSingle();
+  if(data){ await supabaseClient.from("follows").delete().eq("follower_id",currentUser.id).eq("following_id",targetId); showToast("Unfollowed"); }
+  else { await supabaseClient.from("follows").insert({follower_id:currentUser.id, following_id:targetId}); showToast("Followed"); }
+  openProfile(targetId);
+}
+async function showFollowList(type,userId){
+  const listEl=document.getElementById("followList"), grid=document.getElementById("profileGrid");
+  grid.style.display="none"; listEl.style.display="block";
+  let ids=[];
+  if(type==='followers'){ const {data}=await supabaseClient.from("follows").select("follower_id").eq("following_id",userId); ids=(data||[]).map(r=>r.follower_id); }
+  else { const {data}=await supabaseClient.from("follows").select("following_id").eq("follower_id",userId); ids=(data||[]).map(r=>r.following_id); }
+  if(!ids.length){ listEl.innerHTML=`<div style="text-align:center;color:#888;padding:20px">No ${type} yet</div><div style="padding:0 14px"><button class="btn-edit" style="width:100%" onclick="openProfile('${userId}')">Back</button></div>`; return; }
+  const {data:profs}=await supabaseClient.from("profiles").select("*").in("user_id",ids);
+  listEl.innerHTML=`<div style="padding:10px 14px;font-weight:800">${type==='followers'?'Followers':'Following'}</div>` + (profs||[]).map(p=>`<div class="follow-list-item"><img src="${p.avatar_url||'foxra-logo.png'}" onclick="openProfile('${p.user_id}')"><b onclick="openProfile('${p.user_id}')">${escapeHtml(p.display_name)}</b><button onclick="openProfile('${p.user_id}')">View</button></div>`).join("") + `<div style="padding:10px 14px"><button class="btn-edit" style="width:100%" onclick="openProfile('${userId}')">Back</button></div>`;
+}
+function openEditModal(){
+  if(!currentProfileData) return;
+  document.getElementById("editName").value=currentProfileData.display_name||"";
+  document.getElementById("editBio").value=currentProfileData.bio||"";
+  document.getElementById("editAvatar").value=currentProfileData.avatar_url||"";
+  document.getElementById("editModal").style.display="flex";
+}
+function closeEditModal(){ document.getElementById("editModal").style.display="none"; }
+async function saveProfile(){
+  const name=document.getElementById("editName").value.trim();
+  const bio=document.getElementById("editBio").value.trim();
+  const avatar=document.getElementById("editAvatar").value.trim();
+  if(!name){ showToast("Name required"); return; }
+  const {error}=await supabaseClient.from("profiles").upsert({user_id:currentUser.id, display_name:name, bio, avatar_url: avatar||currentProfileData.avatar_url});
+  if(error){ alert(error.message); return; }
+  closeEditModal(); showToast("Profile updated"); loadMyAvatar(); openProfile(currentUser.id); loadMemes();
+}
+
 (async()=>{ await checkUser(); await loadMemes(); supabaseClient.channel("memes-realtime").on("postgres_changes",{event:"*",schema:"public",table:"memes"},()=>loadMemes()).subscribe(); })();
 </script>
 </body>
