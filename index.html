@@ -185,7 +185,6 @@ const SUPABASE_URL = "https://rhaysfldyafivxrasijg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx";
 const CLOUD_NAME = "stcvpuk9";
 const UPLOAD_PRESET = "foxra_meme";
-// ===== ADMIN - CHANGE 2ND GMAIL ONLY =====
 const ADMIN_EMAILS = [
   "contact.navindusulakshana@gmail.com",
   "your2nd@gmail.com"
@@ -204,7 +203,6 @@ function staffBadgeHTML(email){
 function staffBadgeSmall(email){
   return isStaffEmail(email) ? `<span class="staff-badge-small">🛡️ STAFF</span>` : "";
 }
-// ==============================================
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let memes = [];
@@ -316,7 +314,7 @@ function toggleSavedFilter(){ showSavedOnly=!showSavedOnly; savedBtn.classList.t
 function timeAgo(ts){ const d=Date.now()-new Date(ts).getTime(); const h=Math.floor(d/3600000); if(h<1) return Math.max(1,Math.floor(d/60000))+"m ago"; if(h<24) return h+"h ago"; return Math.floor(h/24)+"d ago"; }
 function createPost(m){
   const div=document.createElement("div"); div.className="post";
-  const commentsHtml=(m.comments||[]).slice(-2).map(c=>`<div class="comment-item"><b>${escapeHtml(c.user_name||"user")}${staffBadgeSmall(c.user_email)}</b> ${escapeHtml(c.text)}</div>`).join("");
+  const commentsHtml=(m.comments||[]).slice(-2).map(c=>`<div class="comment-item"><b>${escapeHtml(c.user_name||"user")}</b> ${escapeHtml(c.text)}</div>`).join("");
   const isOwner=(currentUser && currentUser.id===m.user_id) || isAdmin();
   const staffBadge = staffBadgeHTML(m.user_email);
   div.innerHTML=`
@@ -384,7 +382,7 @@ function focusComment(id){ const inp=document.getElementById(`input-${id}`); if(
 async function addComment(id){
   if(!currentUser){ showToast("Login first"); loginWithGoogle(); return; }
   const inp=document.getElementById(`input-${id}`); if(!inp||!inp.value.trim()) return;
-  await supabaseClient.from("comments").insert({ meme_id:id, user_id:currentUser.id, user_name: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email.split("@")[0], user_email: currentUser.email, text: inp.value.trim() });
+  await supabaseClient.from("comments").insert({ meme_id:id, user_id:currentUser.id, user_name: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email.split("@")[0], text: inp.value.trim() });
   inp.value=""; loadMemes(); if(currentMemeId) setTimeout(renderDetail,300);
 }
 async function shareMeme(id){
