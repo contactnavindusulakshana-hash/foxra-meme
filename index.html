@@ -39,7 +39,7 @@ header{height:60px;position:sticky;top:0;z-index:100;display:flex;align-items:ce
 .modal-box{background:#111;border:1px solid #333;border-radius:14px;width:100%;max-width:420px;padding:18px}.modal-box h3{margin:0 0 10px}.modal-box img,.modal-box video{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000;margin-bottom:12px}.preview-media video{width:100%;max-height:260px;object-fit:contain;background:#000;border-radius:10px}.post-img-wrap video{width:100%;max-height:600px;display:block;background:#000;object-fit:contain}.post-video{width:100%;max-height:600px;display:block;background:#000;object-fit:contain}.profile-grid video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#111}
 .modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;outline:none;margin-bottom:12px;font-family:inherit}.modal-box textarea{height:70px;resize:none}.modal-box select{height:44px}
 .modal-row{display:flex;gap:8px}.modal-row button{flex:1;padding:12px;border-radius:10px;border:0;font-weight:700}.btn-post{background:#fff;color:#000}.btn-cancel{background:#262626;color:#fff}
-.cat-row{display:flex;gap:8px;margin-bottom:12px}.cat-btn{flex:1;padding:10px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}.cat-btn svg{width:16px;height:16px}.cat-btn svg path{fill:#fff}.cat-btn.active{background:#fff;color:#000;border-color:#fff}.cat-btn.active svg path{fill:#000}
+.cat-row{display:flex;gap:8px;margin:10px 0 12px}.cat-row .cat-btn{min-width:0;padding:10px 6px}.cat-btn{flex:1;padding:10px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}.cat-btn svg{width:16px;height:16px}.cat-btn svg path{fill:#fff}.cat-btn.active{background:#fff;color:#000;border-color:#fff}.cat-btn.active svg path{fill:#000}
 .ad-banner{width:100%;display:flex;align-items:center;justify-content:center;padding:12px 0}.ad-banner a{display:block;width:75%;max-width:470px;line-height:0;border-radius:10px;overflow:hidden}.ad-banner img{width:100%;height:auto;max-height:110px;object-fit:cover;display:block;border-radius:10px}
 main{max-width:470px;margin:0 auto;padding:0 0 40px}
 #welcomeScreen{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}.welcome-content{display:flex;flex-direction:column;align-items:center;gap:14px}.welcome-logo{font-size:48px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:10px}.welcome-logo img{width:54px;height:54px;object-fit:contain}.welcome-logo span{color:var(--accent)}.welcome-upload{margin-top:8px;background:#fff;color:#000;border:0;padding:13px 24px;border-radius:10px;font-weight:700;font-size:15px}
@@ -147,6 +147,15 @@ main{padding-bottom:90px}
     <h3>Create Post</h3>
     <div id="previewMedia" class="preview-media"></div>
     <div id="uploadStatus" style="font-size:12px;color:#aaa;margin:0 0 12px"></div>
+    <div class="cat-row" id="uploadCategoryRow">
+      <button type="button" class="cat-btn" data-cat="Gaming" onclick="selectCat('Gaming',this)">🎮 Gaming</button>
+      <button type="button" class="cat-btn active" data-cat="Meme" onclick="selectCat('Meme',this)">😊 Meme</button>
+      <button type="button" class="cat-btn" data-cat="Life" onclick="selectCat('Life',this)">🌍 Life</button>
+    </div>
+    <div id="uploadProgressWrap" style="display:none;margin:0 0 12px">
+      <div style="display:flex;justify-content:space-between;gap:8px;color:#ddd;font-size:12px;margin-bottom:6px"><span id="uploadProgressLabel">Uploading...</span><b id="uploadProgressSize">0 MB / 0 MB</b></div>
+      <div style="height:7px;border-radius:10px;background:#333;overflow:hidden"><div id="uploadProgressBar" style="height:100%;width:0;background:#0095f6;border-radius:10px;transition:width .15s"></div></div>
+    </div>
     <textarea id="captionInput" placeholder="Write a caption..." maxlength="1000"></textarea>
     <div class="modal-row">
       <button type="button" class="btn-cancel" onclick="closeCaptionModal()">Cancel</button>
@@ -217,38 +226,64 @@ function renderAdminList(){const list=getAdminFiltered();document.getElementById
 function showAdminTab(t){adminTab=t;document.getElementById("tabPosts").style.background=t==='posts'?'#fff':'#262626';document.getElementById("tabPosts").style.color=t==='posts'?'#000':'#fff';document.getElementById("tabReports").style.background=t==='reports'?'#fff':'#262626';document.getElementById("tabReports").style.color=t==='reports'?'#000':'#fff';document.getElementById("adminList").style.display=t==='posts'?'block':'none';document.getElementById("adminReports").style.display=t==='reports'?'block':'none';if(t==='reports') loadAdminReports()}
 function toggleAdminPanel(){if(!isAdmin()){showToast("Not admin");return}const p=document.getElementById("adminPanel");if(p.style.display==="block"){p.style.display="none";document.body.style.overflow="";return}p.style.display="block";document.body.style.overflow="hidden";document.getElementById("adminSearchInput").value="";renderAdminList();showAdminTab('posts');window.scrollTo({top:0})}
 async function loadAdminReports(){const q=(document.getElementById("adminSearchInput")?.value||"").trim().toLowerCase();const{data}=await supabaseClient.from("reports").select("*").order("created_at",{ascending:false}).limit(50);let filtered=data||[];if(q) filtered=filtered.filter(r=>((r.reason||"")+" "+(r.reporter_name||"")+" "+(r.message||"")).toLowerCase().includes(q));document.getElementById("adminReports").innerHTML=filtered.map(r=>'<div class="admin-item"><img src="'+(r.image_url||'foxra-logo.png')+'"><div class="admin-info"><b>Reason: '+escapeHtml(r.reason)+'</b><br><span style="color:#888">By '+escapeHtml(r.reporter_name)+' - '+escapeHtml(r.message||'')+'</span><br><small style="color:#666">'+timeAgo(r.created_at)+'</small></div><button class="admin-del" onclick="openDeleteModal(\''+r.meme_id+'\')">Delete Post</button></div>').join("")||"No reports yet"}
-async function uploadToCloudinary(file){
-  if(!file) throw new Error("Please select a file first.");
-  if(!CLOUD_NAME || !UPLOAD_PRESET) throw new Error("Cloudinary settings are missing.");
-  const resourceType=file.type.startsWith("video/")?"video":"image";
-  const endpoint="https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/"+resourceType+"/upload";
-  const form=new FormData();
-  form.append("file",file);
-  form.append("upload_preset",UPLOAD_PRESET);
-  let response;
-  try{
-    response=await fetch(endpoint,{method:"POST",body:form});
-  }catch(networkError){
-    throw new Error("Could not reach Cloudinary. Check your internet connection or browser extensions, then try again.");
-  }
-  let result={};
-  try{result=await response.json()}catch(parseError){}
-  if(!response.ok || !result.secure_url){
-    const cloudinaryMessage=result?.error?.message || ("Cloudinary upload failed (HTTP "+response.status+").");
-    if(/preset/i.test(cloudinaryMessage)) throw new Error("Cloudinary rejected the upload preset. In Cloudinary, make sure 'foxra_meme' exists and is set to Unsigned.");
-    if(/not allowed|file size|too large/i.test(cloudinaryMessage)) throw new Error("Cloudinary rejected this file: "+cloudinaryMessage);
-    throw new Error(cloudinaryMessage);
-  }
-  return result.secure_url;
+function uploadToCloudinary(file,onProgress){
+  return new Promise((resolve,reject)=>{
+    if(!file) return reject(new Error("Please select a file first."));
+    if(!CLOUD_NAME || !UPLOAD_PRESET) return reject(new Error("Cloudinary settings are missing."));
+    const resourceType=file.type.startsWith("video/")?"video":"image";
+    const endpoint="https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/"+resourceType+"/upload";
+    const form=new FormData();
+    form.append("file",file);
+    form.append("upload_preset",UPLOAD_PRESET);
+    const xhr=new XMLHttpRequest();
+    xhr.open("POST",endpoint,true);
+    xhr.upload.addEventListener("progress",event=>{
+      if(event.lengthComputable && typeof onProgress==="function") onProgress(event.loaded,event.total);
+    });
+    xhr.onload=()=>{
+      let result={};
+      try{result=JSON.parse(xhr.responseText||"{}")}catch(e){}
+      if(xhr.status>=200 && xhr.status<300 && result.secure_url){
+        let deliveryUrl=result.secure_url;
+        if(resourceType==="video") deliveryUrl=deliveryUrl.replace("/video/upload/","/video/upload/q_auto:eco,vc_auto/");
+        return resolve(deliveryUrl);
+      }
+      const message=result?.error?.message || ("Cloudinary upload failed (HTTP "+xhr.status+").");
+      if(/preset/i.test(message)) return reject(new Error("Cloudinary rejected the upload preset. Make sure 'foxra_meme' exists and is set to Unsigned."));
+      if(/not allowed|file size|too large/i.test(message)) return reject(new Error("Cloudinary rejected this file: "+message));
+      reject(new Error(message));
+    };
+    xhr.onerror=()=>reject(new Error("Upload connection failed. Check your internet connection and try again."));
+    xhr.onabort=()=>reject(new Error("Upload cancelled."));
+    xhr.ontimeout=()=>reject(new Error("Upload timed out. Try again with a more stable connection."));
+    xhr.timeout=0;
+    xhr.send(form);
+  });
 }
+function formatUploadMB(bytes){return (bytes/1024/1024).toFixed(2)+" MB"}
+function updateUploadProgress(loaded,total){
+  const pct=total?Math.min(100,Math.round(loaded/total*100)):0;
+  document.getElementById("uploadProgressWrap").style.display="block";
+  document.getElementById("uploadProgressLabel").textContent=pct>=100?"Processing on Cloudinary...":"Uploading... "+pct+"%";
+  document.getElementById("uploadProgressSize").textContent=formatUploadMB(loaded)+" / "+formatUploadMB(total);
+  document.getElementById("uploadProgressBar").style.width=pct+"%";
+}
+function resetUploadProgress(){
+  document.getElementById("uploadProgressWrap").style.display="none";
+  document.getElementById("uploadProgressLabel").textContent="Uploading...";
+  document.getElementById("uploadProgressSize").textContent="0 MB / 0 MB";
+  document.getElementById("uploadProgressBar").style.width="0%";
+}
+
 function isVideoPost(post){
   const url=String(post?.image_url||"").toLowerCase();
   return url.includes("/video/upload/") || /^video\//.test(post?.media_type||"");
 }
 function renderPostMedia(post){
-  const url=escapeHtml(post.image_url||"");
+  const raw=String(post.image_url||"");
+  const url=escapeHtml(raw);
   return isVideoPost(post)
-    ? '<video class="post-video" src="'+url+'" controls playsinline preload="metadata"></video>'
+    ? '<video class="post-video" src="'+url+'" controls playsinline webkit-playsinline preload="metadata" controlslist="nodownload" onwaiting="this.dataset.buffering=1" onplaying="delete this.dataset.buffering" onerror="this.dataset.videoError=1" aria-label="Foxora video"></video>'
     : '<img src="'+url+'" onclick="openDetail(\''+post.id+'\')" loading="lazy" alt="Foxora post">';
 }
 function openFilePicker(){if(!currentUser){showToast("Login first");loginWithGoogle();return}fileInput.click()}
@@ -266,11 +301,12 @@ fileInput.addEventListener("change",e=>{
     return;
   }
   pendingFile=file;
-  selectedCat="Meme";
-  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.toggle('active',b.dataset.cat==='Meme'));
+  document.querySelectorAll('#uploadCategoryRow .cat-btn').forEach(b=>b.classList.toggle('active',b.dataset.cat===selectedCat));
+  if(window.pendingPreviewUrl) URL.revokeObjectURL(window.pendingPreviewUrl);
   const previewUrl=URL.createObjectURL(file);
+  window.pendingPreviewUrl=previewUrl;
   document.getElementById("previewMedia").innerHTML=file.type.startsWith("video/")
-    ? '<video src="'+previewUrl+'" controls playsinline preload="metadata"></video>'
+    ? '<video src="'+previewUrl+'" controls playsinline webkit-playsinline preload="metadata"></video>'
     : '<img src="'+previewUrl+'" alt="Post preview">';
   document.getElementById("captionInput").value="";
   document.getElementById("uploadStatus").textContent=file.type.startsWith("video/")
@@ -279,7 +315,7 @@ fileInput.addEventListener("change",e=>{
   document.getElementById("captionModal").classList.add("open");
   fileInput.value="";
 });
-function closeCaptionModal(){document.getElementById("captionModal").classList.remove("open");document.getElementById("previewMedia").innerHTML="";pendingFile=null}
+function closeCaptionModal(){document.getElementById("captionModal").classList.remove("open");document.getElementById("previewMedia").innerHTML="";if(window.pendingPreviewUrl){URL.revokeObjectURL(window.pendingPreviewUrl);window.pendingPreviewUrl=null}pendingFile=null;resetUploadProgress()}
 async function confirmPost(){
   if(!pendingFile) return;
   const caption = document.getElementById("captionInput").value.trim();
@@ -288,7 +324,10 @@ async function confirmPost(){
   btn.textContent = "Uploading...";
   try{
     if(pendingFile.type.startsWith("video/") && pendingFile.size>MAX_VIDEO_BYTES) throw new Error("Video must be 10 MB or smaller");
-    const image_url = await uploadToCloudinary(pendingFile);
+    document.getElementById("postBtn").disabled=true;
+    document.getElementById("captionInput").disabled=true;
+    document.querySelectorAll('#uploadCategoryRow .cat-btn').forEach(b=>b.disabled=true);
+    const image_url = await uploadToCloudinary(pendingFile,updateUploadProgress);
     const profRes = await supabaseClient.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle();
     const prof = profRes.data;
     const newPost = {
@@ -313,6 +352,9 @@ async function confirmPost(){
   }
   btn.disabled = false;
   btn.textContent = "Post";
+  document.getElementById("captionInput").disabled=false;
+  document.querySelectorAll('#uploadCategoryRow .cat-btn').forEach(b=>b.disabled=false);
+  resetUploadProgress();
 }
 async function loadMemes(showBannerIfNew=false){document.getElementById("loading").style.display="block";const{data,error}=await supabaseClient.from("memes").select("*").order("created_at",{ascending:false});if(error){document.getElementById("loading").style.display="none";return}let newCount=(data||[]).length;if(lastMemeCount>0 && newCount>lastMemeCount && showBannerIfNew){document.getElementById("newPostBanner").style.display="flex";document.getElementById("loading").style.display="none";return}memes=data||[];lastMemeCount=memes.length;document.getElementById("newPostBanner").style.display="none";for(let m of memes){const lc=await supabaseClient.from("likes").select("*",{count:"exact",head:true}).eq("meme_id",m.id);m.likes_count=lc.count||0;const cmRes=await supabaseClient.from("comments").select("*").eq("meme_id",m.id).order("created_at",{ascending:true});m.comments=cmRes.data||[];if(currentUser){const lRes=await supabaseClient.from("likes").select("*").eq("meme_id",m.id).eq("user_id",currentUser.id).maybeSingle();m.liked=!!lRes.data;const sRes=await supabaseClient.from("saves").select("*").eq("meme_id",m.id).eq("user_id",currentUser.id).maybeSingle();m.saved=!!sRes.data}else{m.liked=false;m.saved=false}}document.getElementById("loading").style.display="none";renderFeed();renderSuggest();}
 function getFiltered(){let list=[...memes];const q=document.getElementById("searchInput")?.value.trim().toLowerCase()||"";if(q) list=list.filter(m=>(m.caption||"").toLowerCase().includes(q)||(m.user_name||"").toLowerCase().includes(q));if(showSavedOnly) list=list.filter(m=>m.saved);if(currentFilter==='liked') list.sort((a,b)=>(b.likes_count||0)-(a.likes_count||0));else if(currentFilter==='saved') list=list.filter(m=>m.saved);else if(currentFilter==='all'){list.sort((a,b)=>{let sa=(userInterest[a.category||'Meme']||0)*10+(followingSet.has(a.user_id)?5:0)+(a.likes_count||0)*0.1;let sb=(userInterest[b.category||'Meme']||0)*10+(followingSet.has(b.user_id)?5:0)+(b.likes_count||0)*0.1;return sb-sa})}return list}
