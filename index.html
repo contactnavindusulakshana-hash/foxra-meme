@@ -206,7 +206,11 @@ function shareSVG(){return '<svg viewBox="0 0 24 24"><path d="M14 9V5l7 7-7 7v-4
 function saveSVG(f){return f?'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>'}
 function moreSVG(){return '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'}
 async function loginWithGoogle(){
-  const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+  const redirectUrl = "https://contactnavindusulakshana-hash.github.io/foxra-meme/";
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: redirectUrl }
+  });
   if(error) alert(error.message);
 }
 async function logout(){ await supabaseClient.auth.signOut(); currentUser=null; updateLoginUI(); loadMemes(); }
