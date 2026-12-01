@@ -36,7 +36,7 @@ header{height:60px;position:sticky;top:0;z-index:100;display:flex;align-items:ce
 #captionModal,#reportModal,#editModal,#deleteAccountModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;padding:16px}
 #deleteModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:600;align-items:center;justify-content:center;padding:16px}
 #captionModal.open,#reportModal.open,#deleteModal.open,#editModal.open,#deleteAccountModal.open.open{display:flex}
-.modal-box{background:#111;border:1px solid #333;border-radius:14px;width:100%;max-width:420px;padding:18px}.modal-box h3{margin:0 0 10px}.modal-box img,.modal-box video{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000;margin-bottom:12px}.preview-media video{width:100%;max-height:260px;object-fit:contain;background:#000;border-radius:10px}.post-img-wrap video{width:100%;max-height:600px;display:block;background:#000;object-fit:contain}.post-video{width:100%;max-height:600px;display:block;background:#000;object-fit:contain}.profile-grid video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#111}
+.modal-box{background:#111;border:1px solid #333;border-radius:14px;width:100%;max-width:420px;padding:18px}.modal-box h3{margin:0 0 10px}.modal-box img,.modal-box video{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000;margin-bottom:12px}.preview-media video{width:100%;max-height:260px;object-fit:contain;background:#000;border-radius:10px}.post-img-wrap video{width:100%;max-height:600px;display:block;background:#000;object-fit:contain}.post-video{width:100%;max-height:600px;display:block;background:#000;object-fit:contain}.fox-player{position:relative;width:100%;background:#000;overflow:hidden}.fox-player .post-video{width:100%;max-height:600px;display:block;background:#000;object-fit:contain}.fox-player-controls{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.82));display:flex;align-items:center;gap:10px;color:#fff;opacity:1;transition:opacity .2s}.fox-player-controls button,.fox-player-center{border:0;background:transparent;color:#fff;padding:4px;display:flex;align-items:center;justify-content:center;cursor:pointer}.fox-player-controls svg,.fox-player-center svg{width:22px;height:22px;fill:currentColor}.fox-player-controls input[type=range]{min-width:0;flex:1;accent-color:#fff;height:4px;cursor:pointer}.fox-player-time{font-size:11px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}.fox-player-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s}.fox-player.paused .fox-player-center,.fox-player:hover .fox-player-center{opacity:1}.fox-player-center svg{width:28px;height:28px}.fox-player-controls button:focus-visible,.fox-player-center:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}.profile-grid video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#111}
 .modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;outline:none;margin-bottom:12px;font-family:inherit}.modal-box textarea{height:70px;resize:none}.modal-box select{height:44px}
 .modal-row{display:flex;gap:8px}.modal-row button{flex:1;padding:12px;border-radius:10px;border:0;font-weight:700}.btn-post{background:#fff;color:#000}.btn-cancel{background:#262626;color:#fff}
 .cat-row{display:flex;gap:8px;margin:10px 0 12px}.cat-row .cat-btn{min-width:0;padding:10px 6px}.cat-btn{flex:1;padding:10px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}.cat-btn svg{width:18px;height:18px}.cat-btn svg path{fill:currentColor}.cat-btn.active{background:#fff;color:#000;border-color:#fff}.cat-btn.active svg path{fill:#000}
@@ -178,7 +178,7 @@ const SUPABASE_KEY="sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx";
 const CLOUD_NAME="stcvpuk9";
 const MAX_VIDEO_BYTES=10*1024*1024;
 const UPLOAD_PRESET="foxra_meme";
-const ADMIN_EMAILS=["contact.navindusulakshana@gmail.com","your2nd@gmail.com"];
+const ADMIN_EMAILS=["contact.navindusulakshana@gmail.com","reactkollalite@gmail.com"];
 function getViewerId(){if(currentUser) return "user:"+currentUser.id;let d=localStorage.getItem("foxora_device_id");if(!d){d="device:"+Math.random().toString(36).slice(2)+Date.now();localStorage.setItem("foxora_device_id",d)}return d}
 function isAdmin(){return currentUser && currentUser.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim())}
 let videoUploadsEnabled=true;
@@ -284,11 +284,24 @@ function isVideoPost(post){
   const url=String(post?.image_url||"").toLowerCase();
   return url.includes("/video/upload/") || /^video\//.test(post?.media_type||"");
 }
+function foxIcon(name){
+  const paths={play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>',volume:'<path d="M3 9v6h4l5 4V5L7 9H3zm12.5 3a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16zm-2-8.5v2.06a7 7 0 0 1 0 12.88v2.06a9 9 0 0 0 0-17z"/>',mute:'<path d="M3 9v6h4l5 4V5L7 9H3zm13.59 3 2.7-2.7-1.42-1.42L15.17 10.6l-2.7-2.7-1.42 1.42 2.7 2.7-2.7 2.7 1.42 1.42 2.7-2.7 2.7 2.7 1.42-1.42-2.7-2.7z"/>'};
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||'')+'</svg>';
+}
+function foxTime(seconds){if(!Number.isFinite(seconds))return '0:00';const m=Math.floor(seconds/60),s=Math.floor(seconds%60);return m+':'+String(s).padStart(2,'0')}
+function foxPlayerUpdate(video){const root=video.closest('.fox-player');if(!root)return;const bar=root.querySelector('.fox-player-seek');const current=root.querySelector('.fox-player-current');const duration=root.querySelector('.fox-player-duration');if(bar&&Number.isFinite(video.duration)&&video.duration>0)bar.value=(video.currentTime/video.duration)*100;if(current)current.textContent=foxTime(video.currentTime);if(duration)duration.textContent=foxTime(video.duration);root.classList.toggle('paused',video.paused);const play=root.querySelector('.fox-player-play');if(play)play.innerHTML=foxIcon(video.paused?'play':'pause');const center=root.querySelector('.fox-player-center');if(center)center.innerHTML=foxIcon(video.paused?'play':'pause');const mute=root.querySelector('.fox-player-mute');if(mute)mute.innerHTML=foxIcon(video.muted?'mute':'volume')}
+function foxTogglePlay(button){const root=button.closest('.fox-player');const video=root&&root.querySelector('video');if(!video)return;if(video.paused)video.play().catch(()=>{});else video.pause();foxPlayerUpdate(video)}
+function foxToggleMute(button){const root=button.closest('.fox-player');const video=root&&root.querySelector('video');if(!video)return;video.muted=!video.muted;foxPlayerUpdate(video)}
+function foxSeek(bar){const root=bar.closest('.fox-player');const video=root&&root.querySelector('video');if(video&&Number.isFinite(video.duration))video.currentTime=(Number(bar.value)/100)*video.duration}
+function foxPlayerSurfaceClick(event,root){if(event.target.closest('.fox-player-controls,.fox-player-center'))return;const video=root.querySelector('video');if(!video)return;if(video.paused)video.play().catch(()=>{});else video.pause()}
+function foxCustomVideoHTML(url,extraClass=''){
+  return '<div class="fox-player paused '+extraClass+'" onclick="foxPlayerSurfaceClick(event,this)" oncontextmenu="return false"><video class="post-video" src="'+url+'" playsinline webkit-playsinline preload="metadata" disablepictureinpicture ontimeupdate="foxPlayerUpdate(this)" onloadedmetadata="foxPlayerUpdate(this)" onplay="foxPlayerUpdate(this)" onpause="foxPlayerUpdate(this)" onended="foxPlayerUpdate(this)" aria-label="Foxora video"></video><button class="fox-player-center" type="button" aria-label="Play or pause" onclick="event.stopPropagation();foxTogglePlay(this)">'+foxIcon('play')+'</button><div class="fox-player-controls" onclick="event.stopPropagation()"><button class="fox-player-play" type="button" aria-label="Play or pause" onclick="foxTogglePlay(this)">'+foxIcon('play')+'</button><span class="fox-player-time fox-player-current">0:00</span><input class="fox-player-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek video" oninput="foxSeek(this)"><span class="fox-player-time fox-player-duration">0:00</span><button class="fox-player-mute" type="button" aria-label="Mute or unmute" onclick="foxToggleMute(this)">'+foxIcon('volume')+'</button></div></div>';
+}
 function renderPostMedia(post){
   const raw=String(post.image_url||"");
   const url=escapeHtml(raw);
   return isVideoPost(post)
-    ? '<video class="post-video" src="'+url+'" controls playsinline webkit-playsinline preload="metadata" controlslist="nodownload" onwaiting="this.dataset.buffering=1" onplaying="delete this.dataset.buffering" onerror="this.dataset.videoError=1" aria-label="Foxora video"></video>'
+    ? foxCustomVideoHTML(url,'post-video-shell')
     : '<img src="'+url+'" onclick="openDetail(\''+post.id+'\')" loading="lazy" alt="Foxora post">';
 }
 async function openFilePicker(){if(!currentUser){showToast("Login first");loginWithGoogle();return}await loadVideoUploadSetting();fileInput.click()}
@@ -312,7 +325,7 @@ fileInput.addEventListener("change",e=>{
   const previewUrl=URL.createObjectURL(file);
   window.pendingPreviewUrl=previewUrl;
   document.getElementById("previewMedia").innerHTML=file.type.startsWith("video/")
-    ? '<video src="'+previewUrl+'" controls playsinline webkit-playsinline preload="metadata"></video>'
+    ? foxCustomVideoHTML(escapeHtml(previewUrl),'preview-video-shell')
     : '<img src="'+previewUrl+'" alt="Post preview">';
   document.getElementById("captionInput").value="";
   document.getElementById("uploadStatus").textContent=file.type.startsWith("video/")
