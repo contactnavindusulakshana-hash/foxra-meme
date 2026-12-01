@@ -28,6 +28,7 @@ header{height:60px;position:sticky;top:0;z-index:100;display:flex;align-items:ce
 .google-btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .google-btn svg{flex-shrink:0}
 .google-btn svg path{fill:inherit}
+#adminBtn{font-size:18px !important}
 #userAvatar{width:32px;height:32px;border-radius:50%;object-fit:cover;display:none;border:1px solid #333}
 #fileInput{display:none}
 #captionModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:16px}
@@ -100,6 +101,10 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .filter-btn.active{background:#fff;color:#000}
 .sponsored{padding:6px 4px 2px;color:#a8a8a8;font-size:11px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none;z-index:300;white-space:nowrap}
+.admin-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #222}
+.admin-item img{width:50px;height:50px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.admin-item .admin-info{flex:1;min-width:0;font-size:13px}
+.admin-del{background:#ff3040 !important;color:#fff !important;border:0 !important;padding:7px 10px !important;border-radius:6px !important;font-weight:700 !important;font-size:12px !important}
 @media(max-width:600px){
 header{padding:0 10px;gap:8px}.logo-text{font-size:18px}.logo img{width:30px;height:30px}
 .header-search{display:none}.header-icons{gap:12px}.ad-banner a{width:92%}
@@ -119,12 +124,24 @@ main{padding:0}.post-img-wrap img{max-height:520px}
     <button onclick="goHome()" title="Home"><svg viewBox="0 0 24 24"><path d="M12 2.5L2 12h3v9h6v-6h2v6h6v-9h3L12 2.5z"/></svg></button>
     <button onclick="openFilePicker()" title="Create"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
     <button id="savedBtn" onclick="toggleSavedFilter()" title="Saved"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></button>
+    <button id="adminBtn" onclick="toggleAdminPanel()" title="Admin Panel" style="display:none">🛡️</button>
     <img id="userAvatar" alt="">
     <button id="loginBtn" class="google-btn" onclick="loginWithGoogle()"><svg viewBox="0 0 48 48" width="16" height="16"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.7-5.3l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.7 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.3 4.2-4.3 5.4l6.3 5.3C40.8 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Login with Google</span></button>
     <input type="file" id="fileInput" accept="image/*">
   </div>
 </header>
 <div id="topAd"><div class="ad-banner"><a href="https://foxrameme.com" target="_blank" rel="noopener"><img src="AD.png" alt="Ad"></a></div></div>
+
+<!-- ADMIN PANEL - ONLY FOR ADMINS -->
+<div id="adminPanel" style="display:none;max-width:470px;margin:0 auto;padding:14px;background:#111;border-bottom:1px solid #333">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b>🛡️ Admin Panel</b>
+    <button onclick="toggleAdminPanel()" style="background:#262626;color:#fff;border:0;padding:6px 10px;border-radius:6px">Close</button>
+  </div>
+  <div id="adminStats" style="color:#aaa;font-size:13px;margin:10px 0"></div>
+  <div id="adminList"></div>
+</div>
+
 <main id="homeScreen">
   <div class="filter-row">
     <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
@@ -169,6 +186,16 @@ const SUPABASE_URL = "https://rhaysfldyafivxrasijg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx";
 const CLOUD_NAME = "stcvpuk9";
 const UPLOAD_PRESET = "foxra_meme";
+// ===== ADMIN - CHANGE THESE 2 GMAILS ONLY =====
+const ADMIN_EMAILS = [
+  "your1st@gmail.com",
+  "your2nd@gmail.com"
+];
+function isAdmin(){
+  if(!currentUser || !currentUser.email) return false;
+  return ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim());
+}
+// ==============================================
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let memes = [];
@@ -201,11 +228,23 @@ async function loginWithGoogle(){
 async function logout(){ await supabaseClient.auth.signOut(); currentUser=null; updateLoginUI(); loadMemes(); }
 async function checkUser(){ const { data } = await supabaseClient.auth.getUser(); currentUser = data.user || null; updateLoginUI(); }
 function updateLoginUI(){
+  const adminBtn=document.getElementById("adminBtn");
+  const adminPanel=document.getElementById("adminPanel");
   if(currentUser){
     loginBtn.innerHTML = "Logout"; loginBtn.onclick = logout;
+    if(isAdmin()){ adminBtn.style.display="flex"; } else { adminBtn.style.display="none"; if(adminPanel) adminPanel.style.display="none"; }
     if(currentUser.user_metadata?.avatar_url){ userAvatar.src=currentUser.user_metadata.avatar_url; userAvatar.style.display="block"; }
     else if(currentUser.user_metadata?.picture){ userAvatar.src=currentUser.user_metadata.picture; userAvatar.style.display="block"; }
-  } else { loginBtn.innerHTML = GOOGLE_SVG + "<span>Login with Google</span>"; loginBtn.onclick=loginWithGoogle; userAvatar.style.display="none"; }
+  } else { loginBtn.innerHTML = GOOGLE_SVG + "<span>Login with Google</span>"; loginBtn.onclick=loginWithGoogle; userAvatar.style.display="none"; adminBtn.style.display="none"; if(adminPanel) adminPanel.style.display="none"; }
+}
+function toggleAdminPanel(){
+  if(!isAdmin()){ showToast("Not an admin"); return; }
+  const p=document.getElementById("adminPanel");
+  if(p.style.display==="block"){ p.style.display="none"; return; }
+  p.style.display="block";
+  document.getElementById("adminStats").innerHTML = `Total Memes: <b style="color:#fff">${memes.length}</b> | Total Likes: <b style="color:#fff">${memes.reduce((a,m)=>a+(m.likes_count||0),0)}</b> | Logged in as: <b style="color:#ff3040">ADMIN</b>`;
+  document.getElementById("adminList").innerHTML = memes.slice(0,30).map(m=>`<div class="admin-item"><img src="${m.image_url}"><div class="admin-info"><b>${escapeHtml(m.user_name||"user")}</b><br><span style="color:#888">${escapeHtml((m.caption||"").slice(0,45))}</span><br><span style="color:#666;font-size:11px">${escapeHtml(m.user_email||"")}</span></div><button class="admin-del" onclick="if(confirm('Delete this meme as Admin?')) deleteMeme('${m.id}')">Delete</button></div>`).join("") || "No memes yet";
+  p.scrollIntoView({behavior:"smooth"});
 }
 async function uploadToCloudinary(file){
   const form=new FormData(); form.append("file",file); form.append("upload_preset",UPLOAD_PRESET);
@@ -269,7 +308,7 @@ function timeAgo(ts){ const d=Date.now()-new Date(ts).getTime(); const h=Math.fl
 function createPost(m){
   const div=document.createElement("div"); div.className="post";
   const commentsHtml=(m.comments||[]).slice(-2).map(c=>`<div class="comment-item"><b>${escapeHtml(c.user_name||"user")}</b> ${escapeHtml(c.text)}</div>`).join("");
-  const isOwner=currentUser && currentUser.id===m.user_id;
+  const isOwner=(currentUser && currentUser.id===m.user_id) || isAdmin();
   div.innerHTML=`
     <div class="post-header">
       <div class="post-avatar"><img src="${m.user_avatar||'foxra-logo.png'}" alt=""></div>
@@ -344,6 +383,9 @@ async function shareMeme(id){
   else { await navigator.clipboard.writeText(m.image_url); showToast("Link copied!"); }
 }
 async function deleteMeme(id){
+  const m=memes.find(x=>x.id===id);
+  const canDelete = currentUser && (currentUser.id===m?.user_id || isAdmin());
+  if(!canDelete){ showToast("Only owner or admin can delete"); return; }
   const { error }=await supabaseClient.from("memes").delete().eq("id",id);
   if(error) alert(error.message); else { showToast("Deleted"); if(currentMemeId===id) currentMemeId=null; loadMemes(); }
 }
