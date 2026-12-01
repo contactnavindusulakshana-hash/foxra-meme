@@ -65,6 +65,7 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .post-more{padding:6px}
 .post-more svg{width:20px;height:20px}
 .post-more svg circle{fill:#fff}
+.post-more svg path{fill:#ff3040}
 .post-img-wrap{position:relative;width:100%;background:#111;overflow:hidden;user-select:none}
 .post-img-wrap img{width:100%;height:auto;max-height:600px;object-fit:contain;display:block;background:#111}
 .big-heart{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;transition:.3s;z-index:2}
@@ -233,6 +234,7 @@ function commentSVG(){return '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2
 function shareSVG(){return '<svg viewBox="0 0 24 24"><path d="M14 9V5l7 7-7 7v-4c-5 0-8.5 1.6-11 5 1-5 4-10 11-11z"/></svg>'}
 function saveSVG(f){return f?'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>'}
 function moreSVG(){return '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'}
+function deleteSVG(){return '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'}
 async function loginWithGoogle(){
   const redirectUrl = "https://contactnavindusulakshana-hash.github.io/foxra-meme/";
   const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl } });
@@ -327,7 +329,7 @@ function createPost(m){
     <div class="post-header">
       <div class="post-avatar"><img src="${m.user_avatar||'foxra-logo.png'}" alt=""></div>
       <div class="post-user"><b>${escapeHtml(m.user_name||"foxora")}${staffBadge}</b><small>${timeAgo(m.created_at)}</small></div>
-      ${isOwner?`<div class="post-more" onclick="event.stopPropagation(); if(confirm('Delete this post?')) deleteMeme('${m.id}')">${moreSVG()}</div>`:``}
+      ${isOwner?`<div class="post-more" onclick="event.stopPropagation(); if(confirm('Delete this post?')) deleteMeme('${m.id}')">${deleteSVG()}</div>`:``}
     </div>
     <div class="post-img-wrap" ondblclick="doubleTapLike('${m.id}', this)">
       <img src="${m.image_url}" alt="post" onclick="openDetail('${m.id}')" loading="lazy">
