@@ -236,7 +236,7 @@ function saveSVG(f){return f?'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2
 function moreSVG(){return '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'}
 function deleteSVG(){return '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'}
 async function loginWithGoogle(){
-  const redirectUrl = "https://contactnavindusulakshana-hash.github.io/foxra-meme/";
+  const redirectUrl = "https://foxora-lk.github.io/feed/";
   const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl } });
   if(error) alert(error.message);
 }
