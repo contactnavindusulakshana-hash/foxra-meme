@@ -29,7 +29,6 @@ header{height:60px;position:sticky;top:0;z-index:100;display:flex;align-items:ce
 .google-btn svg{flex-shrink:0}
 .google-btn svg path{fill:inherit}
 #adminBtn svg{width:22px !important;height:22px !important}
-#adminBtn svg path{fill:#0095f6 !important}
 #userAvatar{width:32px;height:32px;border-radius:50%;object-fit:cover;display:none;border:1px solid #333}
 #fileInput{display:none}
 #captionModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:16px}
@@ -61,10 +60,8 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .post-user small{color:var(--muted);font-size:11px}
 .staff-badge{display:inline-flex !important;align-items:center;gap:3px;background:transparent !important;background-color:transparent !important;color:#0095f6 !important;font-size:11px;font-weight:800;padding:0 !important;margin-left:5px;vertical-align:middle;letter-spacing:.3px;border:none !important;box-shadow:none !important}
 .staff-badge svg{width:15px !important;height:15px !important;background:transparent !important}
-.staff-badge svg path{fill:#0095f6 !important}
 .staff-badge-small{display:inline-flex !important;align-items:center;gap:3px;background:transparent !important;background-color:transparent !important;color:#0095f6 !important;font-size:10px;font-weight:800;padding:0 !important;margin-left:4px;vertical-align:middle;border:none !important;box-shadow:none !important}
 .staff-badge-small svg{width:13px !important;height:13px !important;background:transparent !important}
-.staff-badge-small svg path{fill:#0095f6 !important}
 .post-more{padding:6px}
 .post-more svg{width:20px;height:20px}
 .post-more svg circle{fill:#fff}
@@ -112,9 +109,8 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .admin-item img{width:50px;height:50px;object-fit:cover;border-radius:6px;flex-shrink:0}
 .admin-item .admin-info{flex:1;min-width:0;font-size:13px}
 .admin-del{background:#ff3040 !important;color:#fff !important;border:0 !important;padding:7px 10px !important;border-radius:6px !important;font-weight:700 !important;font-size:12px !important}
-.admin-title{display:flex;align-items:center;gap:6px}
+.admin-title{display:flex;align-items:center;gap:6px;color:#0095f6}
 .admin-title svg{width:18px !important;height:18px !important}
-.admin-title svg path{fill:#0095f6 !important}
 @media(max-width:600px){
 header{padding:0 10px;gap:8px}.logo-text{font-size:18px}.logo img{width:30px;height:30px}
 .header-search{display:none}.header-icons{gap:12px}.ad-banner a{width:92%}
@@ -134,7 +130,7 @@ main{padding:0}.post-img-wrap img{max-height:520px}
     <button onclick="goHome()" title="Home"><svg viewBox="0 0 24 24"><path d="M12 2.5L2 12h3v9h6v-6h2v6h6v-9h3L12 2.5z"/></svg></button>
     <button onclick="openFilePicker()" title="Create"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
     <button id="savedBtn" onclick="toggleSavedFilter()" title="Saved"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></button>
-    <button id="adminBtn" onclick="toggleAdminPanel()" title="Admin Panel" style="display:none"><svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></button>
+    <button id="adminBtn" onclick="toggleAdminPanel()" title="Admin Panel" style="display:none"><svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path fill="#fff" d="M10 16.6l-3.6-3.6 1.4-1.4L10 13.8l5.6-5.6 1.4 1.4L10 16.6z"/></svg></button>
     <img id="userAvatar" alt="">
     <button id="loginBtn" class="google-btn" onclick="loginWithGoogle()"><svg viewBox="0 0 48 48" width="16" height="16"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.7-5.3l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.7 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.3 4.2-4.3 5.4l6.3 5.3C40.8 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Login with Google</span></button>
     <input type="file" id="fileInput" accept="image/*">
@@ -143,7 +139,7 @@ main{padding:0}.post-img-wrap img{max-height:520px}
 <div id="topAd"><div class="ad-banner"><a href="https://foxrameme.com" target="_blank" rel="noopener"><img src="AD.png" alt="Ad"></a></div></div>
 <div id="adminPanel" style="display:none;max-width:470px;margin:0 auto;padding:14px;background:#111;border-bottom:1px solid #333">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <b class="admin-title"><svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> Admin Panel</b>
+    <b class="admin-title"><svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path fill="#fff" d="M10 16.6l-3.6-3.6 1.4-1.4L10 13.8l5.6-5.6 1.4 1.4L10 16.6z"/></svg> Admin Panel</b>
     <button onclick="toggleAdminPanel()" style="background:#262626;color:#fff;border:0;padding:6px 10px;border-radius:6px">Close</button>
   </div>
   <div id="adminStats" style="color:#aaa;font-size:13px;margin:10px 0"></div>
@@ -195,7 +191,7 @@ const CLOUD_NAME = "stcvpuk9";
 const UPLOAD_PRESET = "foxra_meme";
 const ADMIN_EMAILS = [
   "contact.navindusulakshana@gmail.com",
-  "reactkollalite@gmail.com"
+  "your2nd@gmail.com"
 ];
 function isAdmin(){
   if(!currentUser || !currentUser.email) return false;
@@ -205,7 +201,7 @@ function isStaffEmail(email){
   if(!email) return false;
   return ADMIN_EMAILS.includes(email.toLowerCase().trim());
 }
-function tickSVG(){ return '<svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>'; }
+function tickSVG(){ return '<svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path fill="#fff" d="M10 16.6l-3.6-3.6 1.4-1.4L10 13.8l5.6-5.6 1.4 1.4L10 16.6z"/></svg>'; }
 function staffBadgeHTML(email){
   return isStaffEmail(email) ? `<span class="staff-badge">${tickSVG()} STAFF</span>` : "";
 }
