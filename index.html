@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Foxra Meme</title>
+<title>FOXORA</title>
 <link rel="icon" type="image/png" href="foxra-logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -123,7 +123,7 @@ main{padding:0}.post-img-wrap img{max-height:520px}
 <header>
   <div class="logo" onclick="goHome()">
     <img src="foxra-logo.png" alt="">
-    <div class="logo-text">FOXRA <span>MEME</span></div>
+    <div class="logo-text">FOX<span>ORA</span></div>
   </div>
   <div class="header-search"><input type="search" id="searchInput" placeholder="Search" oninput="renderFeed()"></div>
   <div class="header-icons">
@@ -153,7 +153,7 @@ main{padding:0}.post-img-wrap img{max-height:520px}
     <button class="filter-btn" onclick="setFilter('saved',this)">Saved</button>
   </div>
   <div id="feed"></div>
-  <div id="loading" style="text-align:center;padding:20px;color:#888;display:none">Loading memes...</div>
+  <div id="loading" style="text-align:center;padding:20px;color:#888;display:none">Loading...</div>
 </main>
 <main id="watchScreen">
   <button class="back-btn" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back</button>
@@ -167,18 +167,19 @@ main{padding:0}.post-img-wrap img{max-height:520px}
 </main>
 <main id="welcomeScreen" style="display:none">
   <div class="welcome-content">
-    <div class="welcome-logo"><img src="foxra-logo.png" alt="">FOXRA <span>MEME</span></div>
+    <div class="welcome-logo">FOX<span>ORA</span></div>
+    <div style="color:#aaa;font-size:14px;margin-top:-8px">Share your world</div>
     <button class="welcome-upload google-btn" onclick="loginWithGoogle()"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.7-5.3l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.7 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.3 4.2-4.3 5.4l6.3 5.3C40.8 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
   </div>
 </main>
 <div id="captionModal">
   <div class="modal-box">
-    <h3>New Meme</h3>
+    <h3>New Post</h3>
     <img id="previewImg" alt="">
-    <input id="captionInput" placeholder="Write a caption... #foxrameme" maxlength="150">
+    <input id="captionInput" placeholder="Write a caption... #foxora" maxlength="150">
     <div class="modal-row">
       <button class="btn-cancel" onclick="closeCaptionModal()">Cancel</button>
-      <button class="btn-post" id="postBtn" onclick="confirmPost()">Post Meme</button>
+      <button class="btn-post" id="postBtn" onclick="confirmPost()">Post</button>
     </div>
     <div id="uploadStatus" style="text-align:center;font-size:12px;color:#aaa;margin-top:10px"></div>
   </div>
@@ -254,8 +255,8 @@ function toggleAdminPanel(){
   const p=document.getElementById("adminPanel");
   if(p.style.display==="block"){ p.style.display="none"; return; }
   p.style.display="block";
-  document.getElementById("adminStats").innerHTML = `Total Memes: <b style="color:#fff">${memes.length}</b> | Total Likes: <b style="color:#fff">${memes.reduce((a,m)=>a+(m.likes_count||0),0)}</b> | Logged in as: <b style="color:#0095f6">ADMIN</b>`;
-  document.getElementById("adminList").innerHTML = memes.slice(0,30).map(m=>`<div class="admin-item"><img src="${m.image_url}"><div class="admin-info"><b>${escapeHtml(m.user_name||"user")}${staffBadgeSmall(m.user_email)}</b><br><span style="color:#888">${escapeHtml((m.caption||"").slice(0,45))}</span><br><span style="color:#666;font-size:11px">${escapeHtml(m.user_email||"")}</span></div><button class="admin-del" onclick="if(confirm('Delete this meme as Admin?')) deleteMeme('${m.id}')">Delete</button></div>`).join("") || "No memes yet";
+  document.getElementById("adminStats").innerHTML = `Total Posts: <b style="color:#fff">${memes.length}</b> | Total Likes: <b style="color:#fff">${memes.reduce((a,m)=>a+(m.likes_count||0),0)}</b> | Logged in as: <b style="color:#0095f6">ADMIN</b>`;
+  document.getElementById("adminList").innerHTML = memes.slice(0,30).map(m=>`<div class="admin-item"><img src="${m.image_url}"><div class="admin-info"><b>${escapeHtml(m.user_name||"user")}${staffBadgeSmall(m.user_email)}</b><br><span style="color:#888">${escapeHtml((m.caption||"").slice(0,45))}</span><br><span style="color:#666;font-size:11px">${escapeHtml(m.user_email||"")}</span></div><button class="admin-del" onclick="if(confirm('Delete this post as Admin?')) deleteMeme('${m.id}')">Delete</button></div>`).join("") || "No posts yet";
   p.scrollIntoView({behavior:"smooth"});
 }
 async function uploadToCloudinary(file){
@@ -282,9 +283,9 @@ async function confirmPost(){
     const image_url=await uploadToCloudinary(pendingFile);
     const { error }=await supabaseClient.from("memes").insert({ user_id: currentUser.id, user_email: currentUser.email, user_name: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email.split("@")[0], user_avatar: currentUser.user_metadata?.avatar_url || currentUser.user_metadata?.picture || "foxra-logo.png", image_url: image_url, caption: caption });
     if(error) throw error;
-    closeCaptionModal(); showToast("Meme posted!"); loadMemes();
+    closeCaptionModal(); showToast("Posted on FOXORA!"); loadMemes();
   }catch(err){ alert(err.message); }
-  btn.disabled=false; btn.textContent="Post Meme";
+  btn.disabled=false; btn.textContent="Post";
 }
 async function loadMemes(){
   document.getElementById("loading").style.display="block";
@@ -325,11 +326,11 @@ function createPost(m){
   div.innerHTML=`
     <div class="post-header">
       <div class="post-avatar"><img src="${m.user_avatar||'foxra-logo.png'}" alt=""></div>
-      <div class="post-user"><b>${escapeHtml(m.user_name||"foxra_meme")}${staffBadge}</b><small>${timeAgo(m.created_at)}</small></div>
-      ${isOwner?`<div class="post-more" onclick="event.stopPropagation(); if(confirm('Delete this meme?')) deleteMeme('${m.id}')">${moreSVG()}</div>`:``}
+      <div class="post-user"><b>${escapeHtml(m.user_name||"foxora")}${staffBadge}</b><small>${timeAgo(m.created_at)}</small></div>
+      ${isOwner?`<div class="post-more" onclick="event.stopPropagation(); if(confirm('Delete this post?')) deleteMeme('${m.id}')">${moreSVG()}</div>`:``}
     </div>
     <div class="post-img-wrap" ondblclick="doubleTapLike('${m.id}', this)">
-      <img src="${m.image_url}" alt="meme" onclick="openDetail('${m.id}')" loading="lazy">
+      <img src="${m.image_url}" alt="post" onclick="openDetail('${m.id}')" loading="lazy">
       <div class="big-heart">${heartSVG()}</div>
     </div>
     <div class="post-actions">
@@ -340,7 +341,7 @@ function createPost(m){
       <button onclick="toggleSave('${m.id}')">${saveSVG(m.saved)}</button>
     </div>
     <div class="likes">${m.likes_count||0} likes</div>
-    <div class="caption"><b>${escapeHtml(m.user_name||"foxra_meme")}${staffBadge}</b> ${escapeHtml(m.caption||"")} #foxrameme</div>
+    <div class="caption"><b>${escapeHtml(m.user_name||"foxora")}${staffBadge}</b> ${escapeHtml(m.caption||"")} #foxora</div>
     <div class="comment-list">${commentsHtml}</div>
     ${m.comments && m.comments.length>2?`<div class="comments-link" onclick="openDetail('${m.id}')">View all ${m.comments.length} comments</div>`:``}
     <div class="add-comment">
@@ -359,7 +360,7 @@ function renderFeed(){
   if(memes.length===0){ homeScreen.style.display="none"; welcomeScreen.style.display="flex"; watchScreen.style.display="none"; topAd.style.display="block"; return; }
   welcomeScreen.style.display="none"; homeScreen.style.display="block"; watchScreen.style.display="none"; topAd.style.display="block";
   feedEl.innerHTML="";
-  if(!list.length){ feedEl.innerHTML='<div class="empty-feed">No memes found<br>Try another search or filter.</div>'; return; }
+  if(!list.length){ feedEl.innerHTML='<div class="empty-feed">No posts found<br>Try another search or filter.</div>'; return; }
   list.forEach((m,i)=>{
     feedEl.appendChild(createPost(m));
     if(i===1){ const ad=document.createElement("div"); ad.innerHTML=`<div class="sponsored">Sponsored</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png" alt="Ad"></a></div>`; feedEl.appendChild(ad); }
@@ -392,7 +393,7 @@ async function addComment(id){
 }
 async function shareMeme(id){
   const m=memes.find(x=>x.id===id); if(!m) return;
-  if(navigator.share){ try{ await navigator.share({title:"Foxra Meme", text:m.caption||"Check this meme on Foxra Meme", url:m.image_url}); }catch(e){} }
+  if(navigator.share){ try{ await navigator.share({title:"FOXORA", text:m.caption||"Check this post on FOXORA", url:m.image_url}); }catch(e){} }
   else { await navigator.clipboard.writeText(m.image_url); showToast("Link copied!"); }
 }
 async function deleteMeme(id){
@@ -406,14 +407,14 @@ function openDetail(id){ currentMemeId=id; homeScreen.style.display="none"; watc
 function renderDetail(){
   const m=memes.find(x=>x.id===currentMemeId); if(!m) return;
   document.getElementById("detailPost").innerHTML=""; document.getElementById("detailPost").appendChild(createPost(m));
-  const more=document.getElementById("moreMemes"); more.innerHTML='<div style="padding:16px 4px 8px;font-weight:700">More memes</div>';
+  const more=document.getElementById("moreMemes"); more.innerHTML='<div style="padding:16px 4px 8px;font-weight:700">More posts</div>';
   memes.filter(x=>x.id!==currentMemeId).slice(0,5).forEach(x=>more.appendChild(createPost(x)));
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function goHome(){ currentMemeId=null; renderFeed(); }
-async function downloadCurrent(){ const m=memes.find(x=>x.id===currentMemeId); if(!m) return; const a=document.createElement("a"); a.href=m.image_url; a.download="foxra-meme.jpg"; a.target="_blank"; a.click(); }
+async function downloadCurrent(){ const m=memes.find(x=>x.id===currentMemeId); if(!m) return; const a=document.createElement("a"); a.href=m.image_url; a.download="foxora-post.jpg"; a.target="_blank"; a.click(); }
 async function shareCurrent(){ if(currentMemeId) shareMeme(currentMemeId); }
-async function deleteCurrent(){ if(!currentMemeId) return; if(!confirm("Delete this meme?")) return; await deleteMeme(currentMemeId); goHome(); }
+async function deleteCurrent(){ if(!currentMemeId) return; if(!confirm("Delete this post?")) return; await deleteMeme(currentMemeId); goHome(); }
 (async()=>{ await checkUser(); await loadMemes(); supabaseClient.channel("memes-realtime").on("postgres_changes",{event:"*",schema:"public",table:"memes"},()=>loadMemes()).subscribe(); })();
 </script>
 </body>
