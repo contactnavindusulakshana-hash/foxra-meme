@@ -58,6 +58,8 @@ main{max-width:470px;margin:0 auto;padding:0 0 40px}
 .post-user{flex:1;min-width:0}
 .post-user b{font-size:14px;display:block;line-height:1.2}
 .post-user small{color:var(--muted);font-size:11px}
+.staff-badge{display:inline-block;background:#ff3040;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:10px;margin-left:5px;vertical-align:middle;letter-spacing:.3px}
+.staff-badge-small{display:inline-block;background:#ff3040;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:8px;margin-left:4px;vertical-align:middle}
 .post-more{padding:6px}
 .post-more svg{width:20px;height:20px}
 .post-more svg circle{fill:#fff}
@@ -131,8 +133,6 @@ main{padding:0}.post-img-wrap img{max-height:520px}
   </div>
 </header>
 <div id="topAd"><div class="ad-banner"><a href="https://foxrameme.com" target="_blank" rel="noopener"><img src="AD.png" alt="Ad"></a></div></div>
-
-<!-- ADMIN PANEL - ONLY FOR ADMINS -->
 <div id="adminPanel" style="display:none;max-width:470px;margin:0 auto;padding:14px;background:#111;border-bottom:1px solid #333">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <b>🛡️ Admin Panel</b>
@@ -141,7 +141,6 @@ main{padding:0}.post-img-wrap img{max-height:520px}
   <div id="adminStats" style="color:#aaa;font-size:13px;margin:10px 0"></div>
   <div id="adminList"></div>
 </div>
-
 <main id="homeScreen">
   <div class="filter-row">
     <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
@@ -186,14 +185,24 @@ const SUPABASE_URL = "https://rhaysfldyafivxrasijg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx";
 const CLOUD_NAME = "stcvpuk9";
 const UPLOAD_PRESET = "foxra_meme";
-// ===== ADMIN - CHANGE THESE 2 GMAILS ONLY =====
-cons ADMIN_EMAILS = [
+// ===== ADMIN - CHANGE 2ND GMAIL ONLY =====
+const ADMIN_EMAILS = [
   "contact.navindusulakshana@gmail.com",
   "your2nd@gmail.com"
 ];
 function isAdmin(){
   if(!currentUser || !currentUser.email) return false;
   return ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim());
+}
+function isStaffEmail(email){
+  if(!email) return false;
+  return ADMIN_EMAILS.includes(email.toLowerCase().trim());
+}
+function staffBadgeHTML(email){
+  return isStaffEmail(email) ? `<span class="staff-badge">🛡️ STAFF</span>` : "";
+}
+function staffBadgeSmall(email){
+  return isStaffEmail(email) ? `<span class="staff-badge-small">🛡️ STAFF</span>` : "";
 }
 // ==============================================
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -243,7 +252,7 @@ function toggleAdminPanel(){
   if(p.style.display==="block"){ p.style.display="none"; return; }
   p.style.display="block";
   document.getElementById("adminStats").innerHTML = `Total Memes: <b style="color:#fff">${memes.length}</b> | Total Likes: <b style="color:#fff">${memes.reduce((a,m)=>a+(m.likes_count||0),0)}</b> | Logged in as: <b style="color:#ff3040">ADMIN</b>`;
-  document.getElementById("adminList").innerHTML = memes.slice(0,30).map(m=>`<div class="admin-item"><img src="${m.image_url}"><div class="admin-info"><b>${escapeHtml(m.user_name||"user")}</b><br><span style="color:#888">${escapeHtml((m.caption||"").slice(0,45))}</span><br><span style="color:#666;font-size:11px">${escapeHtml(m.user_email||"")}</span></div><button class="admin-del" onclick="if(confirm('Delete this meme as Admin?')) deleteMeme('${m.id}')">Delete</button></div>`).join("") || "No memes yet";
+  document.getElementById("adminList").innerHTML = memes.slice(0,30).map(m=>`<div class="admin-item"><img src="${m.image_url}"><div class="admin-info"><b>${escapeHtml(m.user_name||"user")}${staffBadgeSmall(m.user_email)}</b><br><span style="color:#888">${escapeHtml((m.caption||"").slice(0,45))}</span><br><span style="color:#666;font-size:11px">${escapeHtml(m.user_email||"")}</span></div><button class="admin-del" onclick="if(confirm('Delete this meme as Admin?')) deleteMeme('${m.id}')">Delete</button></div>`).join("") || "No memes yet";
   p.scrollIntoView({behavior:"smooth"});
 }
 async function uploadToCloudinary(file){
@@ -307,12 +316,13 @@ function toggleSavedFilter(){ showSavedOnly=!showSavedOnly; savedBtn.classList.t
 function timeAgo(ts){ const d=Date.now()-new Date(ts).getTime(); const h=Math.floor(d/3600000); if(h<1) return Math.max(1,Math.floor(d/60000))+"m ago"; if(h<24) return h+"h ago"; return Math.floor(h/24)+"d ago"; }
 function createPost(m){
   const div=document.createElement("div"); div.className="post";
-  const commentsHtml=(m.comments||[]).slice(-2).map(c=>`<div class="comment-item"><b>${escapeHtml(c.user_name||"user")}</b> ${escapeHtml(c.text)}</div>`).join("");
+  const commentsHtml=(m.comments||[]).slice(-2).map(c=>`<div class="comment-item"><b>${escapeHtml(c.user_name||"user")}${staffBadgeSmall(c.user_email)}</b> ${escapeHtml(c.text)}</div>`).join("");
   const isOwner=(currentUser && currentUser.id===m.user_id) || isAdmin();
+  const staffBadge = staffBadgeHTML(m.user_email);
   div.innerHTML=`
     <div class="post-header">
       <div class="post-avatar"><img src="${m.user_avatar||'foxra-logo.png'}" alt=""></div>
-      <div class="post-user"><b>${escapeHtml(m.user_name||"foxra_meme")}</b><small>${timeAgo(m.created_at)}</small></div>
+      <div class="post-user"><b>${escapeHtml(m.user_name||"foxra_meme")}${staffBadge}</b><small>${timeAgo(m.created_at)}</small></div>
       ${isOwner?`<div class="post-more" onclick="event.stopPropagation(); if(confirm('Delete this meme?')) deleteMeme('${m.id}')">${moreSVG()}</div>`:``}
     </div>
     <div class="post-img-wrap" ondblclick="doubleTapLike('${m.id}', this)">
@@ -327,7 +337,7 @@ function createPost(m){
       <button onclick="toggleSave('${m.id}')">${saveSVG(m.saved)}</button>
     </div>
     <div class="likes">${m.likes_count||0} likes</div>
-    <div class="caption"><b>${escapeHtml(m.user_name||"foxra_meme")}</b> ${escapeHtml(m.caption||"")} #foxrameme</div>
+    <div class="caption"><b>${escapeHtml(m.user_name||"foxra_meme")}${staffBadge}</b> ${escapeHtml(m.caption||"")} #foxrameme</div>
     <div class="comment-list">${commentsHtml}</div>
     ${m.comments && m.comments.length>2?`<div class="comments-link" onclick="openDetail('${m.id}')">View all ${m.comments.length} comments</div>`:``}
     <div class="add-comment">
@@ -374,7 +384,7 @@ function focusComment(id){ const inp=document.getElementById(`input-${id}`); if(
 async function addComment(id){
   if(!currentUser){ showToast("Login first"); loginWithGoogle(); return; }
   const inp=document.getElementById(`input-${id}`); if(!inp||!inp.value.trim()) return;
-  await supabaseClient.from("comments").insert({ meme_id:id, user_id:currentUser.id, user_name: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email.split("@")[0], text: inp.value.trim() });
+  await supabaseClient.from("comments").insert({ meme_id:id, user_id:currentUser.id, user_name: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || currentUser.email.split("@")[0], user_email: currentUser.email, text: inp.value.trim() });
   inp.value=""; loadMemes(); if(currentMemeId) setTimeout(renderDetail,300);
 }
 async function shareMeme(id){
