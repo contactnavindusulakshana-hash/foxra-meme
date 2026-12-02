@@ -189,55 +189,359 @@ main{padding-bottom:90px}
 
 <div id="toast"></div>
 <script>
-// ===== MEMEHUB FULL USERNAME SYSTEM - ONE PASTE ONLY - SVG ICONS, NO EMOJI =====
-(function(){
-const ICON_CHECK_SVG='<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#22ff88" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-const ICON_CLOSE_SVG='<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#ff5555" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
-const ICON_CLOCK_SVG='<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#ffaa00" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15 1.5-1.5L12.5 11V7z"/></svg>';
-const ICON_COPY_SVG='<svg viewBox="0 0 24 24" width="14" height="14"><path fill="#fff" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+const SUPABASE_URL="https://rhaysfldyafivxrasijg.supabase.co";
+const SUPABASE_KEY="sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx";
+const CLOUD_NAME="stcvpuk9";
+const MAX_VIDEO_BYTES=10*1024*1024;
+const UPLOAD_PRESET="foxra_meme";
+const ADMIN_EMAILS=["contact.navindusulakshana@gmail.com"];
+function getViewerId(){if(currentUser) return "user:"+currentUser.id;let d=localStorage.getItem("foxora_device_id");if(!d){d="device:"+Math.random().toString(36).slice(2)+Date.now();localStorage.setItem("foxora_device_id",d)}return d}
+function isOwnerAdmin(){return !!(currentUser && currentUser.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim()))}
+function currentMemberRole(){return currentUser?.email?roleForEmail(currentUser.email):""}
+function isTeam(){return currentMemberRole()==="Team"}
+function isModerator(){return currentMemberRole()==="Moderator"}
+function isOfficialCreator(){return currentMemberRole()==="Official Creator"}
+function isAdmin(){return isOwnerAdmin() || isTeam()}
+function canOpenAdminPanel(){return isAdmin() || isModerator()}
+function canModerateContent(){return isAdmin() || isModerator()}
+let videoUploadsEnabled=true;
+async function loadVideoUploadSetting(){const {data,error}=await supabaseClient.from("app_settings").select("enabled").eq("key","video_uploads_enabled").maybeSingle();if(!error && data) videoUploadsEnabled=!!data.enabled;return videoUploadsEnabled}
+function renderVideoUploadSetting(){const b=document.getElementById("videoUploadToggle"),t=document.getElementById("videoUploadSettingStatus");if(!b||!t)return;b.textContent=videoUploadsEnabled?"ON · Block videos":"OFF · Allow videos";b.style.background=videoUploadsEnabled?"#b83232":"#16834a";t.textContent=videoUploadsEnabled?"Video uploads are currently blocked for everyone.":"Video uploads are currently allowed for everyone."}
+async function toggleVideoUploadsAdmin(){if(!isAdmin()){showToast("Admin only");return}const next=!videoUploadsEnabled;const b=document.getElementById("videoUploadToggle");b.disabled=true;try{const {error}=await supabaseClient.from("app_settings").upsert({key:"video_uploads_enabled",enabled:next,updated_at:new Date().toISOString()},{onConflict:"key"});if(error)throw error;videoUploadsEnabled=next;renderVideoUploadSetting();showToast(next?"Video uploads blocked":"Video uploads allowed")}catch(e){alert("Could not update video upload setting. Check app_settings table and RLS policies. "+e.message)}finally{b.disabled=false}}
+let memberRoleMap={};
+const MEMBER_ROLES=["Team","Moderator","Official Creator"];
+function roleForEmail(e){return e?memberRoleMap[String(e).toLowerCase().trim()]||"":""}
+async function loadMemberRoles(){const{data,error}=await supabaseClient.from("user_roles").select("email,role");if(error){console.warn("Could not load member roles:",error.message);return}memberRoleMap={};(data||[]).forEach(r=>{if(r.email&&MEMBER_ROLES.includes(r.role))memberRoleMap[r.email.toLowerCase().trim()]=r.role})}
+function tickSVG(){return '<svg viewBox="0 0 24 24"><path fill="#0095f6" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path fill="#fff" d="M10 16.6l-3.6-3.6 1.4-1.4L10 13.8l5.6-5.6 1.4 1.4L10 16.6z"/></svg>'}
+function moderatorShieldSVG(){return '<svg class="moderator-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 5.5V11c0 5.4-3.8 9.4-9 11-5.2-1.6-9-5.6-9-11V5.5L12 2z"/><path d="m10.2 15.8-3.1-3.1 1.4-1.4 1.7 1.7 5.3-5.3 1.4 1.4-6.7 6.7z"/></svg>'}
+function staffBadgeHTML(e){const role=roleForEmail(e);if(!role)return "";if(role==="Moderator")return '<span class="staff-badge">'+moderatorShieldSVG()+' '+escapeHtml(role)+'</span>';return '<span class="staff-badge">'+tickSVG()+' '+escapeHtml(role)+'</span>'}
+function staffBadgeSmall(e){const role=roleForEmail(e);if(!role)return "";if(role==="Moderator")return '<span class="staff-badge-small">'+moderatorShieldSVG()+' '+escapeHtml(role)+'</span>';return '<span class="staff-badge-small">'+tickSVG()+' '+escapeHtml(role)+'</span>'}
+function eyeIcon(){return '<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>'}
+function gamingIcon(){return '<svg viewBox="0 0 24 24"><path d="M21.58 16.09l-1.09-7.66C20.21 6.46 18.52 5 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43L2.42 16.09C2.2 17.61 3.39 19 4.93 19h0.82l1.82-3.5h9.86L19.25 19h0.82C22.61 19 23.8 17.61 23.58 16.09H21.58zM7.5 12.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm10.5 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>'}
+function memeIcon(){return '<svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>'}
+function lifeIcon(){return '<svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>'}
+function catIcon(c){if(c==='Gaming') return gamingIcon(); if(c==='Life') return lifeIcon(); return memeIcon()}
+function flagIcon(){return '<svg viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg>'}
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentAdminReports=[], currentAdminReport=null;
+let currentUser=null, memes=[], currentMemeId=null, currentFilter='all', showSavedOnly=false, pendingFile=null, currentProfileId=null, currentProfileData=null, pendingAvatarFile=null, pendingAvatarUrl="", followingSet=new Set(), selectedCat="Meme", reportMemeId=null, deleteMemeId=null, adminTab='posts', userInterest={}, lastMemeCount=0, notifList=[], viewedIds=new Set(), commentsMemeId=null;
 
-// CSS - auto injected
-var st=document.createElement('style'); st.textContent='.profile-username{padding:0 14px 2px;color:#a8a8a8;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.username-copy-btn{display:inline-flex;align-items:center;gap:5px;background:#262626;color:#fff;border:0;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:700}.username-copy-btn svg{width:13px;height:13px}'; document.head.appendChild(st);
+const fileInput=document.getElementById("fileInput"), feedEl=document.getElementById("feed"), homeScreen=document.getElementById("homeScreen"), watchScreen=document.getElementById("watchScreen"), welcomeScreen=document.getElementById("welcomeScreen"), loginBtn=document.getElementById("loginBtn"), userAvatar=document.getElementById("userAvatar"), savedBtn=document.getElementById("savedBtn"), profileScreen=document.getElementById("profileScreen");
+const GOOGLE_SVG='<svg viewBox="0 0 48 48" width="16" height="16"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+function showToast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2500)}
+function heartSVG(){return '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'}
+function heartOutline(){return '<svg viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>'}
+function commentSVG(){return '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>'}
+function shareSVG(){return '<svg viewBox="0 0 24 24"><path d="M14 9V5l7 7-7 7v-4c-5 0-8.5 1.6-11 5 1-5 4-10 11-11z"/></svg>'}
+function saveSVG(f){return f ? '<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>'}
+function deleteSVG(){return '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'}
+function selectCat(c,btn){selectedCat=c;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+async function loginWithGoogle(){const r="https://memehublk.github.io/feed/";const{error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:r}});if(error) alert(error.message)}
+async function logout(){await supabaseClient.auth.signOut();currentUser=null;followingSet.clear();viewedIds.clear();updateLoginUI();goHome();loadMemes();showToast("Logged out")}
+async function checkUser(){const{data}=await supabaseClient.auth.getUser();currentUser=data.user||null;if(currentUser){await ensureProfile();await loadFollowing();await loadInterest();await loadNotifs()}updateLoginUI()}
+async function ensureProfile(){if(!currentUser) return;const{data}=await supabaseClient.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle();if(!data) await supabaseClient.from("profiles").insert({user_id:currentUser.id,display_name:currentUser.user_metadata?.full_name||currentUser.email.split("@")[0],avatar_url:currentUser.user_metadata?.avatar_url||"foxra-logo.png",bio:""})}
+async function loadFollowing(){followingSet.clear();if(!currentUser) return;const{data}=await supabaseClient.from("follows").select("following_id").eq("follower_id",currentUser.id);(data||[]).forEach(r=>followingSet.add(r.following_id))}
+async function loadInterest(){userInterest={Gaming:0,Meme:0,Life:0};if(!currentUser) return;const{data}=await supabaseClient.from("likes").select("meme_id").eq("user_id",currentUser.id);if(!data) return;for(let l of data){let m=memes.find(x=>x.id===l.meme_id);if(m && m.category) userInterest[m.category]=(userInterest[m.category]||0)+1}}
+function updateLoginUI(){const ab=document.getElementById("topAdminBtn"),ap=document.getElementById("adminPanel");if(currentUser){loginBtn.style.display="none";if(canOpenAdminPanel()) ab.style.display="flex";else{ab.style.display="none";if(ap) ap.style.display="none"}userAvatar.src=currentUser.user_metadata?.avatar_url||"foxra-logo.png";userAvatar.style.display="block";loadMyAvatar()}else{loginBtn.innerHTML=GOOGLE_SVG+"<span>Login</span>";loginBtn.onclick=loginWithGoogle;loginBtn.style.display="flex";userAvatar.style.display="none";ab.style.display="none";if(ap) ap.style.display="none"}}
+async function loadMyAvatar(){if(!currentUser) return;const{data}=await supabaseClient.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle();if(data?.avatar_url) userAvatar.src=data.avatar_url}
+async function loadNotifs(){if(!currentUser) return;const{data}=await supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);notifList=data||[];let unread=notifList.filter(n=>!n.is_read).length;let b=document.getElementById("notifBadge");b.textContent=unread;b.style.display=unread?"flex":"none"}
+async function toggleNotifPanel(){const p=document.getElementById("notifPanel");if(p.style.display==="block"){p.style.display="none";document.body.style.overflow="";return}if(!currentUser){showToast("Login first");loginWithGoogle();return}await loadNotifs();p.style.display="block";document.body.style.overflow="hidden";document.getElementById("notifList").innerHTML=notifList.length?notifList.map(n=>'<div class="notif-item '+(n.is_read?'':'unread')+'" onclick="openNotif(\''+n.id+'\',\''+(n.meme_id||'')+'\',\''+(n.from_user_id||'')+'\')"><img src="'+(n.from_avatar||'foxra-logo.png')+'"><div style="flex:1;font-size:13px"><b>'+escapeHtml(n.from_name||'Meme Hub LK')+'</b> '+escapeHtml(n.message)+'<br><small style="color:#888">'+timeAgo(n.created_at)+'</small></div></div>').join(""):'<div style="text-align:center;color:#888;padding:20px">No notifications yet</div>';document.getElementById("notifBadge").style.display="none"}
+async function markAllRead(){if(!currentUser) return;await supabaseClient.from("notifications").update({is_read:true}).eq("user_id",currentUser.id).eq("is_read",false);loadNotifs();document.getElementById("notifList").innerHTML='<div style="text-align:center;color:#888;padding:20px">All read</div>'}
+async function openNotif(id,memeId,fromId){await supabaseClient.from("notifications").update({is_read:true}).eq("id",id);document.getElementById("notifPanel").style.display="none";document.body.style.overflow="";if(memeId && memeId!=='null' && memeId!=='') openDetail(memeId);else if(fromId) openProfile(fromId);loadNotifs()}
+async function sendNotifToFollowers(meme){if(!currentUser) return;const{data:followers}=await supabaseClient.from("follows").select("follower_id").eq("following_id",currentUser.id);if(!followers||!followers.length) return;const{data:prof}=await supabaseClient.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle();for(let f of followers){await supabaseClient.from("notifications").insert({user_id:f.follower_id,from_user_id:currentUser.id,from_name:prof?.display_name||currentUser.email.split("@")[0],from_avatar:prof?.avatar_url||"foxra-logo.png",type:"new_post",message:"posted a new "+(meme.category||'Meme')+" post",meme_id:meme.id})}}
+async function sendDeleteNotif(ownerId,reason){if(!ownerId||ownerId===currentUser?.id) return;await supabaseClient.from("notifications").insert({user_id:ownerId,from_user_id:currentUser.id,from_name:"Meme Hub LK Admin",from_avatar:"foxra-logo.png",type:"deleted",message:"Your post was removed. Reason: "+reason,meme_id:""})}
+async function sendCommentNotif(meme,commentText){if(!meme||!currentUser) return;if(meme.user_id===currentUser.id) return;const{data:prof}=await supabaseClient.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle();let name=prof?.display_name||currentUser.email.split("@")[0];await supabaseClient.from("notifications").insert({user_id:meme.user_id,from_user_id:currentUser.id,from_name:name,from_avatar:prof?.avatar_url||"foxra-logo.png",type:"comment",message:"commented on your post '"+commentText.slice(0,60)+"'",meme_id:meme.id})}
+async function onSearchInput(){renderFeed();const q=document.getElementById("searchInput").value.trim().toLowerCase();const box=document.getElementById("searchResults");if(!q){box.style.display="none";return}const{data}=await supabaseClient.from("profiles").select("*").ilike("display_name","%"+q+"%").limit(6);if(!data||!data.length){box.style.display="none";return}box.style.display="block";box.innerHTML=data.map(u=>'<div class="search-user" onclick="selectSearchUser(\''+u.user_id+'\')"><img src="'+(u.avatar_url||'foxra-logo.png')+'"><b>'+escapeHtml(u.display_name)+'</b><small>View</small></div>').join("")}
+function selectSearchUser(id){document.getElementById("searchResults").style.display="none";document.getElementById("searchInput").value="";openProfile(id)}
+document.addEventListener("click",e=>{if(!e.target.closest(".header-search")) document.getElementById("searchResults").style.display="none"});
+function getAdminFiltered(){const q=(document.getElementById("adminSearchInput")?.value||"").trim().toLowerCase();if(!q) return memes;return memes.filter(m=>{const hay=((m.caption||"")+" "+(m.user_name||"")+" "+(m.category||"")+" "+(m.user_email||"")).toLowerCase();const tags=(m.caption||"").match(/#\w+/g)||[];const tagHay=tags.join(" ").toLowerCase();return hay.includes(q)||tagHay.includes(q)||("#"+q).includes(q)||q.split(" ").every(w=>hay.includes(w))})}
+function renderAdminList(){const list=getAdminFiltered();document.getElementById("adminStats").innerHTML='Showing: <b style="color:#fff">'+list.length+'</b> / '+memes.length+' posts | Likes: <b style="color:#fff">'+memes.reduce((a,m)=>a+(m.likes_count||0),0)+'</b>';document.getElementById("adminList").innerHTML=list.slice(0,100).map(m=>'<div class="admin-item"><div class="admin-thumb">'+(isVideoPost(m)?'<video src="'+escapeHtml(m.image_url)+'" muted preload="metadata"></video>':'<img src="'+escapeHtml(m.image_url)+'">')+'</div><div class="admin-info"><b>'+escapeHtml(m.user_name||"user")+staffBadgeSmall(m.user_email || (currentUser && m.user_id===currentUser.id ? currentUser.email : ''))+'</b><br><span style="color:#888">'+escapeHtml((m.caption||"").slice(0,80))+' - '+(m.category||'Meme')+' - '+(m.views||0)+' views</span></div><button class="admin-del" onclick="openDeleteModal(\''+m.id+'\')">Delete</button></div>').join("")||"No posts found for this search"}
+function showAdminTab(t){if(!isAdmin() && t!=="reports"){showToast("Team access only");return}adminTab=t;document.getElementById("adminSearchInput").placeholder=t==="reports"?"Search reports, reporter, post owner, reason...":"Search posts by title, hashtag, user...";["posts","reports","roles"].forEach(k=>{const b=document.getElementById(k==="posts"?"tabPosts":k==="reports"?"tabReports":"tabRoles");b.style.display=(!isAdmin() && k!=="reports")?"none":"block";b.style.background=t===k?"var(--accent)":"#262626";b.style.color=t===k?"#24170b":"#fff"});document.getElementById("adminList").style.display=t==="posts"?"block":"none";document.getElementById("adminReports").style.display=t==="reports"?"block":"none";document.getElementById("adminRoles").style.display=t==="roles"?"block":"none";document.getElementById("adminUploadSettings").style.display=isAdmin()?"block":"none";if(t==="reports")loadAdminReports();if(t==="roles")renderAdminRoles()} 
+async function renderAdminRoles(){if(!isAdmin())return;await loadMemberRoles();const root=document.getElementById("adminRoleList");const rows=Object.entries(memberRoleMap).sort((a,b)=>a[0].localeCompare(b[0]));root.innerHTML=rows.length?rows.map(([email,role])=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #262626;font-size:12px"><span style="min-width:0;overflow-wrap:anywhere">'+escapeHtml(email)+'<br><b style="color:var(--accent)">'+escapeHtml(role)+'</b></span><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="prefillMemberRole(\''+escapeHtml(email).replace(/'/g,"&#39;")+'\',\''+escapeHtml(role)+'\')" style="background:#262626;color:#fff;border:0;padding:7px 10px;border-radius:8px">Edit</button><button onclick="removeMemberRole(\''+escapeHtml(email).replace(/'/g,"&#39;")+'\')" style="background:#7f1d1d;color:#fff;border:0;padding:7px 10px;border-radius:8px">Remove</button></div></div>').join(''):'<div style="color:#888;font-size:12px;padding:8px 0">No member roles assigned yet.</div>'}
+function prefillMemberRole(email,role){document.getElementById("roleEmailInput").value=email;document.getElementById("roleSelect").value=role}
+async function removeMemberRole(email){if(!isAdmin()){showToast("Admin only");return}if(!confirm("Remove the role from "+email+"?"))return;try{const{error}=await supabaseClient.from("user_roles").delete().eq("email",email.toLowerCase().trim());if(error)throw error;await loadMemberRoles();renderAdminRoles();renderFeed();if(currentProfileId)openProfile(currentProfileId);if(document.getElementById("roleEmailInput").value.trim().toLowerCase()===email.toLowerCase())document.getElementById("roleSelect").value="";showToast("Role removed")}catch(e){alert("Could not remove role. Check the user_roles SQL setup and Supabase policies. "+e.message)}}
+async function saveMemberRole(){if(!isAdmin()){showToast("Admin only");return}const email=document.getElementById("roleEmailInput").value.trim().toLowerCase();const role=document.getElementById("roleSelect").value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showToast("Enter a valid email");return}try{let result;if(!role){result=await supabaseClient.from("user_roles").delete().eq("email",email)}else{result=await supabaseClient.from("user_roles").upsert({email,role,updated_at:new Date().toISOString()},{onConflict:"email"})}if(result.error)throw result.error;await loadMemberRoles();renderAdminRoles();renderFeed();if(currentProfileId)openProfile(currentProfileId);showToast(role?"Role saved":"Role removed")}catch(e){alert("Could not save role. Check the user_roles SQL setup and Supabase policies. "+e.message)}}
+function toggleAdminPanel(){if(!canOpenAdminPanel()){showToast("No access");return}const p=document.getElementById("adminPanel");if(p.style.display==="block"){p.style.display="none";document.body.style.overflow="";return}p.style.display="block";document.body.style.overflow="hidden";document.getElementById("adminSearchInput").value="";if(isAdmin())renderAdminList();loadMemberRoles().then(()=>{renderFeed();updateLoginUI()});showAdminTab(isAdmin()?'posts':'reports');if(isAdmin())loadVideoUploadSetting().then(renderVideoUploadSetting);window.scrollTo({top:0})}
+function renderAdminSearch(){if(adminTab==="reports")renderAdminReports();else if(adminTab==="posts")renderAdminList()}
+async function loadAdminReports(){const{data,error}=await supabaseClient.from("reports").select("*").order("created_at",{ascending:false}).limit(200);if(error){document.getElementById("adminReports").innerHTML='<div style="color:#ff7777;padding:12px">Could not load reports: '+escapeHtml(error.message)+'</div>';return}currentAdminReports=data||[];renderAdminReports()}
+function renderAdminReports(){const q=(document.getElementById("adminSearchInput")?.value||"").trim().toLowerCase();let filtered=currentAdminReports; if(q)filtered=filtered.filter(r=>{const m=memes.find(x=>String(x.id)===String(r.meme_id));const hay=[r.reason,r.reporter_name,r.reporter_email,r.reporter_id,r.message,r.meme_id,m?.user_name,m?.user_email,m?.caption,m?.user_id].filter(Boolean).join(" ").toLowerCase();return hay.includes(q)||q.split(/\s+/).every(w=>hay.includes(w))});document.getElementById("adminStats").innerHTML='Showing: <b style="color:#fff">'+filtered.length+'</b> / '+currentAdminReports.length+' reports';document.getElementById("adminReports").innerHTML=filtered.map(r=>{const m=memes.find(x=>String(x.id)===String(r.meme_id));const owner=m?.user_name||m?.user_email||'Unknown post owner';return '<div class="admin-item" style="cursor:pointer" onclick="openAdminReportDetail(\''+String(r.id).replace(/\\/g,'').replace(/'/g,"\\'")+'\')"><img src="'+escapeHtml(r.image_url||m?.image_url||'foxra-logo.png')+'"><div class="admin-info"><b>Reason: '+escapeHtml(r.reason||'Unspecified')+'</b><br><span style="color:#aaa">Post by '+escapeHtml(owner)+'</span><br><small style="color:#888">Reported by '+escapeHtml(r.reporter_name||r.reporter_email||'Unknown')+' · '+escapeHtml(timeAgo(r.created_at))+'</small></div><button class="admin-del" onclick="event.stopPropagation();openAdminReportDetail(\''+String(r.id).replace(/'/g,"\\'")+'\')">View details</button></div>'}).join("")||'<div style="color:#888;padding:12px">No reports match this search.</div>'}
+function openAdminReportDetail(reportId){const r=currentAdminReports.find(x=>String(x.id)===String(reportId));if(!r)return;currentAdminReport=r;const m=memes.find(x=>String(x.id)===String(r.meme_id));const stamp=r.created_at?new Date(r.created_at).toLocaleString():"Unknown date";const body=document.getElementById("adminReportDetailBody");body.innerHTML=(r.image_url||m?.image_url?'<img src="'+escapeHtml(r.image_url||m.image_url)+'" style="width:100%;max-height:230px;object-fit:contain;background:#000;border-radius:10px;margin-bottom:12px">':'')+'<div style="display:grid;gap:10px;font-size:13px"><div><span style="color:#999">Who posted</span><br><b>'+escapeHtml(m?.user_name||m?.user_email||'Unknown')+'</b>'+(m?.user_email?'<br><span style="color:#888">'+escapeHtml(m.user_email)+'</span>':'')+'</div><div><span style="color:#999">Post</span><br>'+escapeHtml(m?.caption||'Post details unavailable')+'</div><div><span style="color:#999">Who reported</span><br><b>'+escapeHtml(r.reporter_name||'Unknown')+'</b>'+(r.reporter_email?'<br><span style="color:#888">'+escapeHtml(r.reporter_email)+'</span>':'')+(r.reporter_id?'<br><small style="color:#777">User ID: '+escapeHtml(r.reporter_id)+'</small>':'')+'</div><div><span style="color:#999">Report reason</span><br><b>'+escapeHtml(r.reason||'Unspecified')+'</b></div><div><span style="color:#999">Report message</span><br>'+escapeHtml(r.message||'No additional message provided')+'</div><div><span style="color:#999">When reported</span><br>'+escapeHtml(stamp)+'</div></div>';document.getElementById("adminReportDetail").style.display="flex"}
+function closeAdminReportDetail(){document.getElementById("adminReportDetail").style.display="none";currentAdminReport=null}
+async function dismissCurrentAdminReport(){if(!canModerateContent()||!currentAdminReport)return;const r=currentAdminReport;if(!confirm("Dismiss this report? The post will remain."))return;const{error}=await supabaseClient.from("reports").delete().eq("id",r.id);if(error){alert("Could not dismiss report: "+error.message);return}closeAdminReportDetail();currentAdminReports=currentAdminReports.filter(x=>String(x.id)!==String(r.id));renderAdminReports();showToast("Report dismissed")}
+async function removePostFromCurrentReport(){if(!canModerateContent()||!currentAdminReport)return;const r=currentAdminReport;const m=memes.find(x=>String(x.id)===String(r.meme_id));if(!confirm("Remove this post and dismiss this report?"))return;if(m?.user_id&&m.user_id!==currentUser?.id)await sendDeleteNotif(m.user_id,"Removed after report review: "+(r.reason||"Community guidelines"));const{error:postError}=await supabaseClient.from("memes").delete().eq("id",r.meme_id);if(postError){alert("Could not remove post: "+postError.message);return}const{error:reportError}=await supabaseClient.from("reports").delete().eq("meme_id",r.meme_id);if(reportError){alert("Post removed, but report cleanup failed: "+reportError.message)}closeAdminReportDetail();currentAdminReports=currentAdminReports.filter(x=>String(x.meme_id)!==String(r.meme_id));memes=memes.filter(x=>String(x.id)!==String(r.meme_id));renderAdminReports();if(adminTab==="posts")renderAdminList();showToast("Post removed and report cleared")}
 
-// Helpers
-window.getBasePath=function(){ let p=window.location.pathname; if(p.indexOf('/feed')!==-1) return '/feed'; return ''; };
-window.profileUrlFor=function(u){ return window.location.origin + window.getBasePath() + '/' + encodeURIComponent(u||''); };
-window.postUrlFor=function(id){ return window.location.origin + window.getBasePath() + '/post/' + encodeURIComponent(id||''); };
-window.isValidUsername=function(u){ return /^[a-z0-9_-]{4,20}$/.test(u||''); };
-window.makeUsernameBase=function(name){ let b=String(name||'user').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20); if(b.length<4) b=(b+'memehub').slice(0,20); return b; };
-window.getFreeUsername=async function(name){ let base=window.makeUsernameBase(name); let cand=base; let i=1; while(true){ let r=await supabaseClient.from('profiles').select('username').eq('username',cand).maybeSingle(); if(!r.data) return cand; cand=(base.slice(0,18)+i).slice(0,20); i++; } };
-window.checkUsernameFree=async function(u){ if(!window.isValidUsername(u)) return {ok:false,msg:'4-20 chars, only a-z 0-9 - _'}; let r=await supabaseClient.from('profiles').select('user_id').eq('username',u).maybeSingle(); if(r.data && !(currentUser && r.data.user_id===currentUser.id)) return {ok:false,msg:'@'+u+' is taken'}; return {ok:true,msg:'@'+u+' is available'}; };
-window.copyText=async function(txt,msg){ try{ await navigator.clipboard.writeText(txt); showToast(msg||'Link copied'); }catch(e){ showToast(msg||'Link copied'); } };
-window.shareProfileLink=function(u){ if(u) window.copyText(window.profileUrlFor(u),'Profile link copied'); };
-window.checkUsernameLive=async function(){ const inp=document.getElementById('editUsername'); const stEl=document.getElementById('usernameStatus'); if(!inp||!stEl) return; const v=inp.value.trim().toLowerCase(); if(!v){stEl.innerHTML='';return;} if(!window.isValidUsername(v)){stEl.innerHTML='<span style="color:#ff5555;display:flex;gap:6px;align-items:center">'+ICON_CLOSE_SVG+' 4-20 chars, only a-z 0-9 - _</span>';return;} const r=await window.checkUsernameFree(v); stEl.innerHTML=r.ok?'<span style="color:#22ff88;display:flex;gap:6px;align-items:center">'+ICON_CHECK_SVG+' @'+v+' is available</span>':'<span style="color:#ff5555;display:flex;gap:6px;align-items:center">'+ICON_CLOSE_SVG+' '+r.msg+'</span>'; };
-window.updateUsernameCooldown=function(){ const el=document.getElementById('usernameCooldown'); if(!el) return; const last=currentProfileData?.username_changed_at?new Date(currentProfileData.username_changed_at):null; if(!last){el.innerHTML='';return;} const days=(Date.now()-last.getTime())/(1000*60*60*24); if(days<14){ el.innerHTML='<span style="color:#ffaa00;display:flex;gap:6px;align-items:center">'+ICON_CLOCK_SVG+' You can change username again in '+Math.ceil(14-days)+' days</span>'; const inp=document.getElementById('editUsername'); if(inp) inp.disabled=true; } else { el.innerHTML='<span style="color:#22ff88;display:flex;gap:6px;align-items:center">'+ICON_CHECK_SVG+' You can change username now</span>'; } };
+function uploadToCloudinary(file,onProgress){
+  return new Promise((resolve,reject)=>{
+    if(!file) return reject(new Error("Please select a file first."));
+    if(!CLOUD_NAME || !UPLOAD_PRESET) return reject(new Error("Cloudinary settings are missing."));
+    const resourceType=file.type.startsWith("video/")?"video":"image";
+    const endpoint="https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/"+resourceType+"/upload";
+    const form=new FormData();
+    form.append("file",file);
+    form.append("upload_preset",UPLOAD_PRESET);
+    const xhr=new XMLHttpRequest();
+    xhr.open("POST",endpoint,true);
+    xhr.upload.addEventListener("progress",event=>{
+      if(event.lengthComputable && typeof onProgress==="function") onProgress(event.loaded,event.total);
+    });
+    xhr.onload=()=>{
+      let result={};
+      try{result=JSON.parse(xhr.responseText||"{}")}catch(e){}
+      if(xhr.status>=200 && xhr.status<300 && result.secure_url){
+        let deliveryUrl=result.secure_url;
+        if(resourceType==="video") deliveryUrl=deliveryUrl.replace("/video/upload/","/video/upload/q_auto:eco,vc_auto/");
+        return resolve(deliveryUrl);
+      }
+      const message=result?.error?.message || ("Cloudinary upload failed (HTTP "+xhr.status+").");
+      if(/preset/i.test(message)) return reject(new Error("Cloudinary rejected the upload preset. Make sure 'foxra_meme' exists and is set to Unsigned."));
+      if(/not allowed|file size|too large/i.test(message)) return reject(new Error("Cloudinary rejected this file: "+message));
+      reject(new Error(message));
+    };
+    xhr.onerror=()=>reject(new Error("Upload connection failed. Check your internet connection and try again."));
+    xhr.onabort=()=>reject(new Error("Upload cancelled."));
+    xhr.ontimeout=()=>reject(new Error("Upload timed out. Try again with a more stable connection."));
+    xhr.timeout=0;
+    xhr.send(form);
+  });
+}
+function formatUploadMB(bytes){return (bytes/1024/1024).toFixed(2)+" MB"}
+function updateUploadProgress(loaded,total){
+  const pct=total?Math.min(100,Math.round(loaded/total*100)):0;
+  document.getElementById("uploadProgressWrap").style.display="block";
+  document.getElementById("uploadProgressLabel").textContent=pct>=100?"Processing on Cloudinary...":"Uploading... "+pct+"%";
+  document.getElementById("uploadProgressSize").textContent=formatUploadMB(loaded)+" / "+formatUploadMB(total);
+  document.getElementById("uploadProgressBar").style.width=pct+"%";
+}
+function resetUploadProgress(){
+  document.getElementById("uploadProgressWrap").style.display="none";
+  document.getElementById("uploadProgressLabel").textContent="Uploading...";
+  document.getElementById("uploadProgressSize").textContent="0 MB / 0 MB";
+  document.getElementById("uploadProgressBar").style.width="0%";
+}
 
-// Auto-add username field into Edit Modal (no HTML edit needed)
-function injectUsernameField(){ const nameInput=document.getElementById('editName'); if(!nameInput || document.getElementById('editUsername')) return; const wrap=document.createElement('div'); wrap.style.margin='8px 0 10px'; wrap.innerHTML='<label style="font-size:12px;color:#aaa">Username • 4-20 chars • a-z 0-9 - _ • 1 change per 14 days</label><input id="editUsername" placeholder="username" maxlength="20" style="margin-top:4px" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_-]/g,\'\');checkUsernameLive()"><div id="usernameStatus" style="font-size:12px;margin-top:4px"></div><div id="usernameCooldown" style="font-size:12px;margin-top:2px"></div>'; nameInput.parentNode.insertBefore(wrap, nameInput.nextSibling); }
-document.addEventListener('DOMContentLoaded',injectUsernameField); setTimeout(injectUsernameField,500); setTimeout(injectUsernameField,2000);
-
-// Override ensureProfile - auto username on Google login
-window.ensureProfile=async function(){ if(!currentUser) return; const{data}=await supabaseClient.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle(); if(!data){ let uname=await window.getFreeUsername(currentUser.user_metadata?.full_name||currentUser.email.split("@")[0]); await supabaseClient.from("profiles").insert({user_id:currentUser.id,display_name:currentUser.user_metadata?.full_name||currentUser.email.split("@")[0],avatar_url:currentUser.user_metadata?.avatar_url||"foxra-logo.png",bio:"",username:uname,username_changed_at:new Date().toISOString()}); } else if(!data.username){ let uname=await window.getFreeUsername(data.display_name||currentUser.email.split("@")[0]); await supabaseClient.from("profiles").update({username:uname,username_changed_at:new Date().toISOString()}).eq("user_id",currentUser.id); } };
-
-// Override shareMeme - share post link /feed/post/id
-window.shareMeme=async function(id){ const url=window.postUrlFor(id); const m=memes.find(x=>String(x.id)===String(id)); if(navigator.share){ try{ await navigator.share({title:'Meme Hub LK', text:(m&&m.caption)||'Check this on Meme Hub LK', url:url}); return; }catch(e){} } await window.copyText(url,'Post link copied'); };
-
-// Override saveProfile - save username with 14-day lock
-window.saveProfile=async function(){ const name=document.getElementById("editName").value.trim(); const bio=document.getElementById("editBio").value.trim(); const newUsername=document.getElementById("editUsername")?document.getElementById("editUsername").value.trim().toLowerCase():""; if(!name){showToast("Name required");return} const btn=document.getElementById("saveProfileBtn"); btn.disabled=true; btn.textContent="Saving..."; try{ let avatarUrl=pendingAvatarUrl; if(pendingAvatarFile) avatarUrl=await uploadToCloudinary(pendingAvatarFile); let updateData={user_id:currentUser.id,display_name:name,bio:bio,avatar_url:avatarUrl}; if(newUsername && newUsername!==currentProfileData?.username){ if(!window.isValidUsername(newUsername)) throw new Error('Username: 4-20 chars, only a-z 0-9 - _'); const last=currentProfileData?.username_changed_at?new Date(currentProfileData.username_changed_at):null; if(last){ const days=(Date.now()-last.getTime())/(1000*60*60*24); if(days<14) throw new Error('You can change username again in '+Math.ceil(14-days)+' days'); } const chk=await window.checkUsernameFree(newUsername); if(!chk.ok) throw new Error(chk.msg); updateData.username=newUsername; updateData.username_changed_at=new Date().toISOString(); } const{error}=await supabaseClient.from("profiles").upsert(updateData); if(error) throw error; closeEditModal(); showToast("Profile updated"); loadMyAvatar(); openProfile(currentUser.id); loadMemes(); }catch(err){ alert(err.message); } btn.disabled=false; btn.textContent="Save"; };
-
-// Wrap openEditModal - prefill username + cooldown
-const _origOpenEditModal=window.openEditModal; window.openEditModal=function(){ _origOpenEditModal(); injectUsernameField(); setTimeout(function(){ const inp=document.getElementById('editUsername'); if(inp){ inp.disabled=false; inp.value=currentProfileData?.username||''; } const stEl=document.getElementById('usernameStatus'); if(stEl) stEl.innerHTML=''; window.updateUsernameCooldown(); },50); };
-
-// Wrap openProfile - show @username + Copy Link + push URL
-const _origOpenProfile=window.openProfile; window.openProfile=async function(userId){ await _origOpenProfile(userId); try{ const prof=currentProfileData; if(prof && prof.username){ try{ history.pushState({},'',window.getBasePath()+"/"+prof.username); }catch(e){} } const nameEl=document.querySelector('#profileContent .profile-name'); if(nameEl && prof && !document.querySelector('.profile-username')){ const div=document.createElement('div'); div.className='profile-username'; div.innerHTML='@'+(prof.username||'user')+' <button class="username-copy-btn" onclick="shareProfileLink(\''+(prof.username||'')+'\')">'+ICON_COPY_SVG+' Copy Link</button>'; nameEl.parentNode.insertBefore(div, nameEl.nextSibling); } }catch(e){} };
-
-// Router - /feed/username and /feed/post/id
-window.openProfileByUsername=async function(username){ let r=await supabaseClient.from('profiles').select('*').eq('username',username.toLowerCase()).maybeSingle(); if(r.data){ openProfile(r.data.user_id); } else { showToast('User @'+username+' not found'); } };
-window.openPostById=async function(postId){ await loadMemes(); let m=memes.find(x=>String(x.id)===String(postId)); if(m){ openCommentsPanel(postId); } else { showToast('Post not found'); } };
-window.handleRoute=function(){ let path=window.location.pathname; let base=window.getBasePath(); let rel=base?path.slice(base.length):path; rel=rel.replace(/^\/+|\/+$/g,''); if(!rel) return false; let parts=rel.split('/'); if(parts[0]==='post' && parts[1]){ window.openPostById(parts[1]); return true; } if(parts.length===1 && parts[0]!=='privacy.html' && parts[0]!=='terms.html' && parts[0]!=='404.html'){ window.openProfileByUsername(decodeURIComponent(parts[0])); return true; } return false; };
-window.addEventListener('popstate',()=>{ window.handleRoute(); });
-const _origGoHome=window.goHome; window.goHome=function(){ try{ history.pushState({},'',window.getBasePath()+"/"); }catch(e){} _origGoHome(); };
-setTimeout(()=>{ try{ window.handleRoute(); }catch(e){} },800);
-})();</script>
+function isVideoPost(post){
+  const url=String(post?.image_url||"").toLowerCase();
+  return url.includes("/video/upload/") || /^video\//.test(post?.media_type||"");
+}
+function foxIcon(name){
+  const paths={play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>',volume:'<path d="M3 9v6h4l5 4V5L7 9H3zm12.5 3a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16zm-2-8.5v2.06a7 7 0 0 1 0 12.88v2.06a9 9 0 0 0 0-17z"/>',mute:'<path d="M3 9v6h4l5 4V5L7 9H3zm13.59 3 2.7-2.7-1.42-1.42L15.17 10.6l-2.7-2.7-1.42 1.42 2.7 2.7-2.7 2.7 1.42 1.42 2.7-2.7 2.7 2.7 1.42-1.42-2.7-2.7z"/>'};
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||'')+'</svg>';
+}
+function foxTime(seconds){if(!Number.isFinite(seconds))return '0:00';const m=Math.floor(seconds/60),s=Math.floor(seconds%60);return m+':'+String(s).padStart(2,'0')}
+function foxPlayerUpdate(video){const root=video.closest('.fox-player');if(!root)return;const bar=root.querySelector('.fox-player-seek');const current=root.querySelector('.fox-player-current');const duration=root.querySelector('.fox-player-duration');if(bar&&Number.isFinite(video.duration)&&video.duration>0)bar.value=(video.currentTime/video.duration)*100;if(current)current.textContent=foxTime(video.currentTime);if(duration)duration.textContent=foxTime(video.duration);root.classList.toggle('paused',video.paused);const play=root.querySelector('.fox-player-play');if(play)play.innerHTML=foxIcon(video.paused?'play':'pause');const center=root.querySelector('.fox-player-center');if(center)center.innerHTML=foxIcon(video.paused?'play':'pause');const mute=root.querySelector('.fox-player-mute');if(mute)mute.innerHTML=foxIcon(video.muted?'mute':'volume')}
+function foxTogglePlay(button){const root=button.closest('.fox-player');const video=root&&root.querySelector('video');if(!video)return;if(video.paused)video.play().catch(()=>{});else video.pause();foxPlayerUpdate(video)}
+function foxToggleMute(button){const root=button.closest('.fox-player');const video=root&&root.querySelector('video');if(!video)return;video.muted=!video.muted;foxPlayerUpdate(video)}
+function foxSeek(bar){const root=bar.closest('.fox-player');const video=root&&root.querySelector('video');if(video&&Number.isFinite(video.duration))video.currentTime=(Number(bar.value)/100)*video.duration}
+function foxPlayerSurfaceClick(event,root){if(event.target.closest('.fox-player-controls,.fox-player-center'))return;const video=root.querySelector('video');if(!video)return;if(video.paused)video.play().catch(()=>{});else video.pause()}
+function foxCustomVideoHTML(url,extraClass=''){
+  return '<div class="fox-player paused '+extraClass+'" onclick="foxPlayerSurfaceClick(event,this)" oncontextmenu="return false"><video class="post-video" src="'+url+'" playsinline webkit-playsinline preload="metadata" disablepictureinpicture ontimeupdate="foxPlayerUpdate(this)" onloadedmetadata="foxPlayerUpdate(this)" onplay="foxPlayerUpdate(this)" onpause="foxPlayerUpdate(this)" onended="foxPlayerUpdate(this)" aria-label="Meme Hub LK video"></video><button class="fox-player-center" type="button" aria-label="Play or pause" onclick="event.stopPropagation();foxTogglePlay(this)">'+foxIcon('play')+'</button><div class="fox-player-controls" onclick="event.stopPropagation()"><button class="fox-player-play" type="button" aria-label="Play or pause" onclick="foxTogglePlay(this)">'+foxIcon('play')+'</button><span class="fox-player-time fox-player-current">0:00</span><input class="fox-player-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek video" oninput="foxSeek(this)"><span class="fox-player-time fox-player-duration">0:00</span><button class="fox-player-mute" type="button" aria-label="Mute or unmute" onclick="foxToggleMute(this)">'+foxIcon('volume')+'</button></div></div>';
+}
+function renderPostMedia(post){
+  const raw=String(post.image_url||"");
+  const url=escapeHtml(raw);
+  return isVideoPost(post)
+    ? foxCustomVideoHTML(url,'post-video-shell')
+    : '<img src="'+url+'" onclick="openDetail(\''+post.id+'\')" loading="lazy" alt="Meme Hub LK post">';
+}
+async function openFilePicker(){if(!currentUser){showToast("Login first");loginWithGoogle();return}await loadVideoUploadSetting();fileInput.click()}
+fileInput.addEventListener("change",e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  if(file.type.startsWith("video/") && videoUploadsEnabled){showToast("Video uploads are currently disabled by Admin");fileInput.value="";return}
+  if(file.type.startsWith("video/") && file.size>MAX_VIDEO_BYTES){
+    showToast("Video must be 10 MB or smaller");
+    fileInput.value="";
+    return;
+  }
+  if(!file.type.startsWith("video/") && !file.type.startsWith("image/")){
+    showToast("Choose an image or video file");
+    fileInput.value="";
+    return;
+  }
+  pendingFile=file;
+  document.querySelectorAll('#uploadCategoryRow .cat-btn').forEach(b=>b.classList.toggle('active',b.dataset.cat===selectedCat));
+  if(window.pendingPreviewUrl) URL.revokeObjectURL(window.pendingPreviewUrl);
+  const previewUrl=URL.createObjectURL(file);
+  window.pendingPreviewUrl=previewUrl;
+  document.getElementById("previewMedia").innerHTML=file.type.startsWith("video/")
+    ? foxCustomVideoHTML(escapeHtml(previewUrl),'preview-video-shell')
+    : '<img src="'+previewUrl+'" alt="Post preview">';
+  document.getElementById("captionInput").value="";
+  document.getElementById("uploadStatus").textContent=file.type.startsWith("video/")
+    ? "Video selected • "+(file.size/1024/1024).toFixed(2)+" MB / 10 MB max"
+    : "Image selected";
+  document.getElementById("captionModal").classList.add("open");
+  fileInput.value="";
+});
+function closeCaptionModal(){document.getElementById("captionModal").classList.remove("open");document.getElementById("previewMedia").innerHTML="";if(window.pendingPreviewUrl){URL.revokeObjectURL(window.pendingPreviewUrl);window.pendingPreviewUrl=null}pendingFile=null;resetUploadProgress()}
+async function confirmPost(){
+  if(!pendingFile) return;
+  const caption = document.getElementById("captionInput").value.trim();
+  const btn = document.getElementById("postBtn");
+  btn.disabled = true;
+  btn.textContent = "Uploading...";
+  try{
+    if(pendingFile.type.startsWith("video/") && pendingFile.size>MAX_VIDEO_BYTES) throw new Error("Video must be 10 MB or smaller");
+    document.getElementById("postBtn").disabled=true;
+    document.getElementById("captionInput").disabled=true;
+    document.querySelectorAll('#uploadCategoryRow .cat-btn').forEach(b=>b.disabled=true);
+    const image_url = await uploadToCloudinary(pendingFile,updateUploadProgress);
+    const profRes = await supabaseClient.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle();
+    const prof = profRes.data;
+    const newPost = {
+      user_id: currentUser.id,
+      user_email: currentUser.email,
+      user_name: prof?.display_name || currentUser.email.split("@")[0],
+      user_avatar: prof?.avatar_url || "foxra-logo.png",
+      image_url: image_url,
+      caption: caption,
+      category: selectedCat,
+      views: 0
+    };
+    const insertRes = await supabaseClient.from("memes").insert(newPost).select().single();
+    if(insertRes.error) throw insertRes.error;
+    closeCaptionModal();
+    showToast("Posted!");
+    await sendNotifToFollowers(insertRes.data);
+    loadMemes();
+  }catch(e){
+    console.error("Meme Hub LK post upload failed:",e);
+    alert("Upload failed: "+(e?.message||"Unknown error"));
+  }
+  btn.disabled = false;
+  btn.textContent = "Post";
+  document.getElementById("captionInput").disabled=false;
+  document.querySelectorAll('#uploadCategoryRow .cat-btn').forEach(b=>b.disabled=false);
+  resetUploadProgress();
+}
+async function loadMemes(showBannerIfNew=false){document.getElementById("loading").style.display="block";const{data,error}=await supabaseClient.from("memes").select("*").order("created_at",{ascending:false});if(error){document.getElementById("loading").style.display="none";return}let newCount=(data||[]).length;if(lastMemeCount>0 && newCount>lastMemeCount && showBannerIfNew){document.getElementById("newPostBanner").style.display="flex";document.getElementById("loading").style.display="none";return}memes=data||[];lastMemeCount=memes.length;document.getElementById("newPostBanner").style.display="none";for(let m of memes){const lc=await supabaseClient.from("likes").select("*",{count:"exact",head:true}).eq("meme_id",m.id);m.likes_count=lc.count||0;const cmRes=await supabaseClient.from("comments").select("*").eq("meme_id",m.id).order("created_at",{ascending:true});m.comments=cmRes.data||[];if(currentUser){const lRes=await supabaseClient.from("likes").select("*").eq("meme_id",m.id).eq("user_id",currentUser.id).maybeSingle();m.liked=!!lRes.data;const sRes=await supabaseClient.from("saves").select("*").eq("meme_id",m.id).eq("user_id",currentUser.id).maybeSingle();m.saved=!!sRes.data}else{m.liked=false;m.saved=false}}document.getElementById("loading").style.display="none";renderFeed();renderSuggest();}
+function getFiltered(){let list=[...memes];const q=document.getElementById("searchInput")?.value.trim().toLowerCase()||"";if(q) list=list.filter(m=>(m.caption||"").toLowerCase().includes(q)||(m.user_name||"").toLowerCase().includes(q));if(showSavedOnly) list=list.filter(m=>m.saved);if(currentFilter==='liked') list.sort((a,b)=>(b.likes_count||0)-(a.likes_count||0));else if(currentFilter==='saved') list=list.filter(m=>m.saved);else if(currentFilter==='all'){list.sort((a,b)=>{let sa=(userInterest[a.category||'Meme']||0)*10+(followingSet.has(a.user_id)?5:0)+(a.likes_count||0)*0.1;let sb=(userInterest[b.category||'Meme']||0)*10+(followingSet.has(b.user_id)?5:0)+(b.likes_count||0)*0.1;return sb-sa})}return list}
+function setFilter(f,btn){currentFilter=f;showSavedOnly=false;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');savedBtn.classList.remove('active');renderFeed()}
+function toggleSavedFilter(){showSavedOnly=!showSavedOnly;savedBtn.classList.toggle('active',showSavedOnly);renderFeed()}
+function timeAgo(ts){if(!ts) return "Just now";let s=String(ts).trim();if(!/[zZ]|[+-]\d{2}:?\d{2}$/.test(s)) s=s.replace(" ","T")+"Z";else s=s.replace(" ","T");let t=new Date(s).getTime();if(isNaN(t)) return "Just now";let d=Date.now()-t;if(d<0) d=0;if(d<60000) return "Just now";let m=Math.floor(d/60000);if(m<60) return m+"m ago";let h=Math.floor(d/3600000);if(h<24) return h+"h ago";return Math.floor(h/24)+"d ago"}
+function formatViews(n){n=n||0;if(n>=1000000) return (n/1000000).toFixed(1)+"M";if(n>=1000) return (n/1000).toFixed(1)+"K";return String(n)}
+async function addView(id){
+  if(viewedIds.has(id)) return; viewedIds.add(id);
+  let m=memes.find(x=>x.id===id); if(!m) return;
+  try{
+    const viewer=getViewerId();
+    const ins=await supabaseClient.from("meme_views").insert({meme_id:id,viewer_id:viewer});
+    if(ins.error && !String(ins.error.message).includes("duplicate")) throw ins.error;
+    const cnt=await supabaseClient.from("meme_views").select("*",{count:"exact",head:true}).eq("meme_id",id);
+    const uniqueViews=cnt.count||m.views||0;
+    m.views=uniqueViews;
+    let el=document.querySelector('[data-view="'+id+'"]'); if(el) el.innerHTML=eyeIcon()+formatViews(uniqueViews);
+    await supabaseClient.from("memes").update({views:uniqueViews}).eq("id",id);
+  }catch(e){
+    let newViews=(m.views||0)+1; m.views=newViews;
+    let el=document.querySelector('[data-view="'+id+'"]'); if(el) el.innerHTML=eyeIcon()+formatViews(newViews);
+  }
+}
+async function renderSuggest(){const box=document.getElementById("suggestBox");if(!currentUser){box.innerHTML="";return}const{data:profs}=await supabaseClient.from("profiles").select("*").limit(20);let candidates=(profs||[]).filter(p=>p.user_id!==currentUser.id && !followingSet.has(p.user_id)).slice(0,8);if(!candidates.length){box.innerHTML="";return}box.innerHTML='<div class="suggest-box"><h4>Suggested for you</h4><div class="suggest-scroll">'+candidates.map(p=>'<div class="suggest-card"><img src="'+(p.avatar_url||'foxra-logo.png')+'" onclick="openProfile(\''+p.user_id+'\')"><b onclick="openProfile(\''+p.user_id+'\')">'+escapeHtml(p.display_name)+'</b><span>Suggested for you</span><button onclick="toggleFollow(\''+p.user_id+'\')">Follow</button></div>').join("")+'</div></div>'}
+function createPost(m){
+  const div=document.createElement("div");div.className="post";
+  const isMe=currentUser && currentUser.id===m.user_id;
+  const isFollowing=followingSet.has(m.user_id);
+  let followBtn="";
+  if(!isMe){if(!currentUser) followBtn='<button class="post-follow-btn" onclick="event.stopPropagation();loginWithGoogle()">Follow</button>';else followBtn='<button class="post-follow-btn '+(isFollowing?'following':'')+'" onclick="event.stopPropagation();toggleFollowFromPost(\''+m.user_id+'\',this)">'+(isFollowing?'Following':'Follow')+'</button>'}
+  let reportBtn=!isMe ? '<button class="post-report-btn" title="Report" onclick="event.stopPropagation();openReportModal(\''+m.id+'\')">'+flagIcon()+'</button>' : "";
+  const postEmail=m.user_email || (currentUser && m.user_id===currentUser.id ? currentUser.email : "");
+  const staffBadge=staffBadgeHTML(postEmail);
+  const commentCount=(m.comments||[]).length;
+  div.innerHTML='<div class="post-header"><div class="post-avatar" onclick="openProfile(\''+m.user_id+'\')"><img src="'+(m.user_avatar||'foxra-logo.png')+'"></div><div class="post-user" onclick="openProfile(\''+m.user_id+'\')"><b>'+escapeHtml(m.user_name||"Meme Hub LK")+staffBadge+' <span class="cat-badge">'+catIcon(m.category||'Meme')+' '+(m.category||'Meme')+'</span></b><small>'+timeAgo(m.created_at)+'</small></div>'+followBtn+reportBtn+(canModerateContent()?'<div class="post-more" onclick="event.stopPropagation();openDeleteModal(\''+m.id+'\')">'+deleteSVG()+'</div>':'')+'</div><div class="post-img-wrap" '+(isVideoPost(m)?'':'ondblclick="doubleTapLike(\''+m.id+'\',this)"')+'>'+renderPostMedia(m)+'<div class="big-heart">'+heartSVG()+'</div></div><div class="post-actions"><div class="stat" onclick="toggleLike(\''+m.id+'\')"><button class="'+(m.liked?'liked':'')+'">'+(m.liked?heartSVG():heartOutline())+'</button><span>'+formatViews(m.likes_count||0)+'</span></div><div class="stat" onclick="openCommentsPanel(\''+m.id+'\')"><button>'+commentSVG()+'</button><span>'+formatViews(commentCount)+'</span></div><button onclick="shareMeme(\''+m.id+'\')" style="padding-top:2px">'+shareSVG()+'</button><div class="spacer"></div><div class="views-right"><span class="views-text" data-view="'+m.id+'">'+eyeIcon()+formatViews(m.views)+'</span><button onclick="toggleSave(\''+m.id+'\')">'+saveSVG(m.saved)+'</button></div></div><div class="caption">'+escapeHtml(m.caption||"")+'</div><div class="post-time">'+timeAgo(m.created_at).toUpperCase()+'</div>';
+  setTimeout(()=>{const img=div.querySelector(".post-img-wrap");if(img){let obs=new IntersectionObserver((entries)=>{entries.forEach(en=>{if(en.isIntersecting){addView(m.id);obs.disconnect()}})},{threshold:0.5});obs.observe(img)}},0);
+  return div;
+}
+function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderFeed(){const list=getFiltered();if(memes.length===0){homeScreen.style.display="none";welcomeScreen.style.display="flex";watchScreen.style.display="none";profileScreen.style.display="none";return}welcomeScreen.style.display="none";homeScreen.style.display="block";watchScreen.style.display="none";profileScreen.style.display="none";feedEl.innerHTML="";if(!list.length){feedEl.innerHTML='<div class="empty-feed">No posts yet</div>';return}list.forEach((m,i)=>{feedEl.appendChild(createPost(m));if(i===1){const ad=document.createElement("div");ad.innerHTML='<div class="sponsored">Sponsored</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png"></a></div>';feedEl.appendChild(ad)}})}
+async function toggleLike(id){if(!currentUser){showToast("Login first");loginWithGoogle();return}const m=memes.find(x=>x.id===id);if(!m) return;if(m.liked) await supabaseClient.from("likes").delete().eq("meme_id",id).eq("user_id",currentUser.id);else{await supabaseClient.from("likes").insert({meme_id:id,user_id:currentUser.id});userInterest[m.category||'Meme']=(userInterest[m.category||'Meme']||0)+1}loadMemes();if(currentMemeId) setTimeout(renderDetail,300)}
+function doubleTapLike(id,wrap){const h=wrap.querySelector(".big-heart");h.classList.add("show");setTimeout(()=>h.classList.remove("show"),700);const m=memes.find(x=>x.id===id);if(m && !m.liked) toggleLike(id)}
+async function toggleSave(id){if(!currentUser){showToast("Login first");loginWithGoogle();return}const m=memes.find(x=>x.id===id);if(!m) return;if(m.saved) await supabaseClient.from("saves").delete().eq("meme_id",id).eq("user_id",currentUser.id);else await supabaseClient.from("saves").insert({meme_id:id,user_id:currentUser.id});loadMemes();if(currentMemeId) setTimeout(renderDetail,300)}
+function focusComment(id){openCommentsPanel(id)}
+function openCommenterProfile(userId){if(!userId) return;closeCommentsPanel();openProfile(userId)}
+async function openCommentsPanel(id){
+  commentsMemeId=id;
+  const m=memes.find(x=>x.id===id); if(!m) return;
+  const{data}=await supabaseClient.from("comments").select("*").eq("meme_id",id).order("created_at",{ascending:true});
+  m.comments=data||[];
+  let avatarMap={};
+  let ids=[...new Set(m.comments.map(c=>c.user_id).filter(Boolean))];
+  if(ids.length){
+    const{data:profs}=await supabaseClient.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids);
+    (profs||[]).forEach(p=>{avatarMap[p.user_id]=p.avatar_url||"foxra-logo.png"});
+  }
+  document.getElementById("commentsTitle").textContent="Comments ("+(m.comments.length)+")";
+  document.getElementById("commentsPostPreview").innerHTML='<div style="display:flex;gap:10px;align-items:center"><img src="'+m.image_url+'" style="width:56px;height:56px;object-fit:cover;border-radius:8px"><div><b>'+escapeHtml(m.user_name||"")+'</b><div style="color:#aaa;font-size:13px">'+escapeHtml(m.caption||"")+'</div></div></div>';
+  document.getElementById("commentsList").innerHTML=m.comments.length?m.comments.map(c=>{
+    let av=c.user_avatar||avatarMap[c.user_id]||"foxra-logo.png";
+    return '<div class="comment-full" onclick="openCommenterProfile(\''+c.user_id+'\')"><img src="'+av+'" onerror="this.src=\'foxra-logo.png\'"><div><b>'+escapeHtml(c.user_name||"user")+'</b><small>'+timeAgo(c.created_at)+'</small><p>'+escapeHtml(c.text)+'</p></div></div>';
+  }).join(""):'<div style="text-align:center;color:#888;padding:30px">No comments yet. Be first!</div>';
+  document.getElementById("commentsPanel").style.display="block";document.body.style.overflow="hidden";
+  document.getElementById("commentsInput").value="";setTimeout(()=>document.getElementById("commentsInput").focus(),100);
+}
+function closeCommentsPanel(){document.getElementById("commentsPanel").style.display="none";document.body.style.overflow="";commentsMemeId=null}
+async function sendCommentFromPanel(){
+  const id=commentsMemeId; if(!id) return;
+  if(!currentUser){showToast("Login first");loginWithGoogle();return}
+  const inp=document.getElementById("commentsInput"); const text=inp.value.trim(); if(!text) return;
+  const m=memes.find(x=>x.id===id);
+  const{error}=await supabaseClient.from("comments").insert({meme_id:id,user_id:currentUser.id,user_name:currentUser.user_metadata?.full_name||currentUser.email.split("@")[0],text:text});
+  if(error){alert(error.message);return}
+  inp.value="";
+  if(m) await sendCommentNotif(m,text);
+  await openCommentsPanel(id);
+  loadMemes();
+}
+async function addComment(id){openCommentsPanel(id)}
+async function shareMeme(id){const m=memes.find(x=>x.id===id);if(!m) return;if(navigator.share){try{await navigator.share({title:"Meme Hub LK",text:m.caption||"Check this on Meme Hub LK",url:m.image_url})}catch(e){}}else{await navigator.clipboard.writeText(m.image_url);showToast("Link copied!")}}
+function openReportModal(id){if(!currentUser){showToast("Login to report");loginWithGoogle();return}reportMemeId=id;document.getElementById("reportModal").classList.add("open")}
+function closeReportModal(){document.getElementById("reportModal").classList.remove("open");reportMemeId=null}
+async function submitReport(){const m=memes.find(x=>x.id===reportMemeId);if(!m) return;const reason=document.getElementById("reportReason").value;const msg=document.getElementById("reportMsg").value.trim();const{error}=await supabaseClient.from("reports").insert({meme_id:m.id,reporter_id:currentUser.id,reporter_name:currentUser.user_metadata?.full_name||currentUser.email.split("@")[0],reason:reason,message:msg,image_url:m.image_url,owner_id:m.user_id});if(error){alert(error.message);return}closeReportModal();showToast("Report sent to Admin. Thanks!")}
+function openDeleteModal(id){
+  if(!canModerateContent()){showToast("Moderator or Team access required");return}
+  deleteMemeId=id;
+  const ap=document.getElementById("adminPanel");
+  if(ap){ap.style.display="none";document.body.style.overflow="";}
+  document.getElementById("deleteModal").classList.add("open");
+}
+function closeDeleteModal(){document.getElementById("deleteModal").classList.remove("open");deleteMemeId=null}
+async function confirmDeleteWithReason(){const id=deleteMemeId;const reason=document.getElementById("deleteReason").value;const m=memes.find(x=>x.id===id);if(!m) return;if(!canModerateContent()){showToast("Moderator or Team access required");closeDeleteModal();return}if(m.user_id!==currentUser.id) await sendDeleteNotif(m.user_id,reason);const{error}=await supabaseClient.from("memes").delete().eq("id",id);closeDeleteModal();if(error) alert(error.message);else{showToast("Deleted - user notified");if(currentMemeId===id) currentMemeId=null;loadMemes();if(currentProfileId) openProfile(currentProfileId)}}
+async function deleteMeme(id){openDeleteModal(id)}
+function openDetail(id){currentMemeId=id;homeScreen.style.display="none";watchScreen.style.display="block";welcomeScreen.style.display="none";profileScreen.style.display="none";addView(id);document.getElementById("watchDeleteBtn").style.display=canModerateContent()?"flex":"none";renderDetail()}
+function renderDetail(){const m=memes.find(x=>x.id===currentMemeId);if(!m) return;document.getElementById("detailPost").innerHTML="";document.getElementById("detailPost").appendChild(createPost(m));const more=document.getElementById("moreMemes");more.innerHTML='<div style="padding:16px 4px 8px;font-weight:700">More posts</div>';memes.filter(x=>x.id!==currentMemeId).slice(0,5).forEach(x=>more.appendChild(createPost(x)));window.scrollTo({top:0,behavior:"smooth"})}
+function goHome(){currentMemeId=null;currentProfileId=null;document.getElementById("searchResults").style.display="none";renderFeed()}
+async function downloadCurrent(){const m=memes.find(x=>x.id===currentMemeId);if(!m) return;const a=document.createElement("a");a.href=m.image_url;a.download=isVideoPost(m)?"meme-hub-lk-video.mp4":"meme-hub-lk-post.jpg";a.target="_blank";a.click()}
+async function shareCurrent(){if(currentMemeId) shareMeme(currentMemeId)}
+async function deleteCurrent(){if(!currentMemeId) return;if(!canModerateContent()){showToast("Moderator or Team access required");return}openDeleteModal(currentMemeId)}
+function openMyProfile(){if(!currentUser){loginWithGoogle();return}openProfile(currentUser.id)}
+async function openProfile(userId){
+  currentProfileId=userId;homeScreen.style.display="none";watchScreen.style.display="none";welcomeScreen.style.display="none";profileScreen.style.display="block";document.getElementById("followList").style.display="none";document.getElementById("profileGrid").style.display="grid";
+  let profRes=await supabaseClient.from("profiles").select("*").eq("user_id",userId).maybeSingle();let prof=profRes.data;
+  let fb=memes.find(m=>m.user_id===userId);let userEmail=(currentUser && currentUser.id===userId ? currentUser.email : "") || fb?.user_email || "";
+  if(!prof) prof={user_id:userId,display_name:fb?.user_name||"Meme Hub LK user",avatar_url:fb?.user_avatar||"foxra-logo.png",bio:""};
+  currentProfileData=prof;
+  const userPosts=memes.filter(m=>m.user_id===userId);
+  const fcRes=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("following_id",userId);
+  const fgRes=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",userId);
+  let isF=followingSet.has(userId);const isMe=currentUser && currentUser.id===userId;
+  document.getElementById("profileContent").innerHTML='<div class="profile-top"><img src="'+(prof.avatar_url||'foxra-logo.png')+'"><div class="profile-stats"><div><b>'+userPosts.length+'</b><span>Posts</span></div><div onclick="showFollowList(\'followers\',\''+userId+'\')" style="cursor:pointer"><b>'+(fcRes.count||0)+'</b><span>Followers</span></div><div onclick="showFollowList(\'following\',\''+userId+'\')" style="cursor:pointer"><b>'+(fgRes.count||0)+'</b><span>Following</span></div></div></div><div class="profile-name">'+escapeHtml(prof.display_name)+' '+staffBadgeHTML(userEmail)+'</div><div class="profile-bio">'+escapeHtml(prof.bio||"")+'</div><div class="profile-btns">'+(isMe?'<button class="btn-edit" onclick="openEditModal()">Edit Profile</button><button class="btn-logout" onclick="logout()">Logout</button><button class="btn-delete-account" onclick="openDeleteAccountModal()">Delete Account</button>':currentUser?'<button class="'+(isF?'btn-following':'btn-follow')+'" onclick="toggleFollow(\''+userId+'\')">'+(isF?'Following':'Follow')+'</button>':'<button class="btn-follow" onclick="loginWithGoogle()">Follow</button>')+'</div>';
+  document.getElementById("profileGrid").innerHTML=userPosts.map(p=>isVideoPost(p)?'<video src="'+escapeHtml(p.image_url)+'" controls playsinline preload="metadata"></video>':'<img src="'+escapeHtml(p.image_url)+'" onclick="openDetail(\''+p.id+'\')">').join("")||'<div style="grid-column:1/-1;text-align:center;color:#888;padding:30px">No posts yet</div>';
+  window.scrollTo({top:0});
+}
+async function toggleFollow(tid){if(!currentUser){loginWithGoogle();return}if(followingSet.has(tid)){await supabaseClient.from("follows").delete().eq("follower_id",currentUser.id).eq("following_id",tid);followingSet.delete(tid);showToast("Unfollowed")}else{await supabaseClient.from("follows").insert({follower_id:currentUser.id,following_id:tid});followingSet.add(tid);showToast("Followed")}if(currentProfileId) openProfile(currentProfileId);else renderFeed();renderSuggest();}
+async function toggleFollowFromPost(tid,btn){if(!currentUser){loginWithGoogle();return}if(followingSet.has(tid)){await supabaseClient.from("follows").delete().eq("follower_id",currentUser.id).eq("following_id",tid);followingSet.delete(tid);btn.textContent="Follow";btn.classList.remove("following");showToast("Unfollowed")}else{await supabaseClient.from("follows").insert({follower_id:currentUser.id,following_id:tid});followingSet.add(tid);btn.textContent="Following";btn.classList.add("following");showToast("Followed")}renderSuggest();}
+async function showFollowList(type,uid){const le=document.getElementById("followList"),g=document.getElementById("profileGrid");g.style.display="none";le.style.display="block";let ids=[];if(type==='followers'){const{data}=await supabaseClient.from("follows").select("follower_id").eq("following_id",uid);ids=(data||[]).map(r=>r.follower_id)}else{const{data}=await supabaseClient.from("follows").select("following_id").eq("follower_id",uid);ids=(data||[]).map(r=>r.following_id)}if(!ids.length){le.innerHTML='<div style="text-align:center;color:#888;padding:20px">No '+type+' yet</div><div style="padding:0 14px"><button class="btn-edit" style="width:100%" onclick="openProfile(\''+uid+'\')">Back</button></div>';return}const{data:profs}=await supabaseClient.from("profiles").select("*").in("user_id",ids);le.innerHTML='<div style="padding:10px 14px;font-weight:800">'+(type==='followers'?'Followers':'Following')+'</div>'+(profs||[]).map(p=>'<div class="follow-list-item"><img src="'+(p.avatar_url||'foxra-logo.png')+'" onclick="openProfile(\''+p.user_id+'\')"><b onclick="openProfile(\''+p.user_id+'\')">'+escapeHtml(p.display_name)+'</b><button onclick="openProfile(\''+p.user_id+'\')">View</button></div>').join("")+'<div style="padding:10px 14px"><button class="btn-edit" style="width:100%" onclick="openProfile(\''+uid+'\')">Back</button></div>'}
+function openEditModal(){if(!currentProfileData) return;pendingAvatarFile=null;pendingAvatarUrl=currentProfileData.avatar_url||"";document.getElementById("editName").value=currentProfileData.display_name||"";document.getElementById("editBio").value=currentProfileData.bio||"";document.getElementById("editAvatarPreview").src=currentProfileData.avatar_url||"foxra-logo.png";document.getElementById("avatarUploadStatus").textContent="";document.getElementById("editModal").classList.add("open")}
+function closeEditModal(){document.getElementById("editModal").classList.remove("open");pendingAvatarFile=null}
+document.getElementById("avatarFileInput").addEventListener("change",e=>{const f=e.target.files[0];if(!f) return;pendingAvatarFile=f;document.getElementById("editAvatarPreview").src=URL.createObjectURL(f);document.getElementById("avatarUploadStatus").textContent="New photo selected - tap Save";e.target.value=""});
+async function saveProfile(){const name=document.getElementById("editName").value.trim();const bio=document.getElementById("editBio").value.trim();if(!name){showToast("Name required");return}const btn=document.getElementById("saveProfileBtn");btn.disabled=true;btn.textContent="Saving...";try{let avatarUrl=pendingAvatarUrl;if(pendingAvatarFile) avatarUrl=await uploadToCloudinary(pendingAvatarFile);const{error}=await supabaseClient.from("profiles").upsert({user_id:currentUser.id,display_name:name,bio:bio,avatar_url:avatarUrl});if(error) throw error;closeEditModal();showToast("Profile updated");loadMyAvatar();openProfile(currentUser.id);loadMemes()}catch(err){alert(err.message)}btn.disabled=false;btn.textContent="Save"}
+function openDeleteAccountModal(){document.getElementById("deleteConfirmInput").value="";document.getElementById("deleteAccountModal").classList.add("open")}
+function closeDeleteAccountModal(){document.getElementById("deleteAccountModal").classList.remove("open")}
+async function confirmDeleteAccount(){if(document.getElementById("deleteConfirmInput").value.trim()!=="DELETE"){showToast("Type DELETE to confirm");return}if(!currentUser) return;let uid=currentUser.id;try{await supabaseClient.from("likes").delete().eq("user_id",uid);await supabaseClient.from("comments").delete().eq("user_id",uid);await supabaseClient.from("saves").delete().eq("user_id",uid);await supabaseClient.from("follows").delete().eq("follower_id",uid);await supabaseClient.from("follows").delete().eq("following_id",uid);await supabaseClient.from("notifications").delete().eq("user_id",uid);await supabaseClient.from("meme_views").delete().eq("viewer_id","user:"+uid);await supabaseClient.from("reports").delete().eq("reporter_id",uid);await supabaseClient.from("memes").delete().eq("user_id",uid);await supabaseClient.from("profiles").delete().eq("user_id",uid);closeDeleteAccountModal();await supabaseClient.auth.signOut();currentUser=null;showToast("Account deleted");goHome();loadMemes()}catch(e){alert(e.message)}}
+setTimeout(()=>{document.getElementById("splash").classList.add("hide");setTimeout(()=>document.getElementById("splash").style.display="none",700)},5000);
+setInterval(()=>{if(homeScreen.style.display!=="none") loadMemes(true)},30000);
+setInterval(()=>{if(currentUser) loadNotifs()},30000);
+(async()=>{await loadMemberRoles();await checkUser();await loadMemes();supabaseClient.channel("memes-realtime").on("postgres_changes",{event:"*",schema:"public",table:"memes"},()=>loadMemes(true)).subscribe();supabaseClient.channel("notif-realtime").on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications"},()=>loadNotifs()).subscribe()})();
+</script>
 </body>
 </html>
