@@ -1764,7 +1764,19 @@ body {
   border-top: 1px solid rgba(255,255,255,0.2);
   padding-top: 10px;
 }
-    
+    /* --- FIX: Edit Profile Modal Photo Oval --- */
+#editProfileModal .modal-box img,
+#editProfileModal img,
+.edit-avatar-preview img {
+  width: 110px !important;
+  height: 110px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block !important;
+  margin: 0 auto 12px !important;
+  max-height: none !important;
+}
   </style>
 </head>
 
