@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script>
+  // Take ID from old link and send to new correct link
+  const id = location.hash.replace('#', '');
+  location.replace('/#' + 'post/' + id);
+  // Example: /post/#9fd2... -> /#post/9fd2...
+</script>
+</head>
+<body>Loading post...</body>
+</html>
