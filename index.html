@@ -187,7 +187,7 @@ const SUPABASE_KEY="sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx";
 const CLOUD_NAME="stcvpuk9";
 const MAX_VIDEO_BYTES=10*1024*1024;
 const UPLOAD_PRESET="foxra_meme";
-const ADMIN_EMAILS=["contact.navindusulakshana@gmail.com","reactkollalite@gmail.com"];
+const ADMIN_EMAILS=["contact.navindusulakshana@gmail.com","reactkollalite@gmail.com","imashisaubaggiya@gmail.com"];
 function getViewerId(){if(currentUser) return "user:"+currentUser.id;let d=localStorage.getItem("foxora_device_id");if(!d){d="device:"+Math.random().toString(36).slice(2)+Date.now();localStorage.setItem("foxora_device_id",d)}return d}
 function isOwnerAdmin(){return !!(currentUser && currentUser.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim()))}
 function currentMemberRole(){return currentUser?.email?roleForEmail(currentUser.email):""}
