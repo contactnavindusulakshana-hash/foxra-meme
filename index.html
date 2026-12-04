@@ -3312,7 +3312,7 @@
     document.querySelectorAll(".full-panel .icon-btn, .short-close").forEach(b => b.innerHTML = icon("close"));
 
     /* ================= EARN / MONETIZATION ================= */
-    const TARGET_FOLLOWERS = 1000, TARGET_VIEWS = 10000;   // the database enforces the same numbers
+    const TARGET_FOLLOWERS = 1, TARGET_VIEWS = 1;   // the database enforces the same numbers
     function openEarn() {document.getElementById("earnPanel").classList.add("open"); document.body.style.overflow = "hidden"; renderEarn()}
     function closeEarn() {document.getElementById("earnPanel").classList.remove("open"); if (!document.getElementById("menuPanel").classList.contains("open") && !isShortsOpen()) document.body.style.overflow = ""}
     function targetHTML(label, value, goal) {
