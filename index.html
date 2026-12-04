@@ -1881,13 +1881,12 @@
     .brand svg { width:38px; height:38px }
     .ic { width:24px; height:24px; fill:currentColor }
 
-    /* Home grid */
-    .meme-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:0 2px }
+    /* Profile grid tiles */
     .tile { position:relative; aspect-ratio:1/1; background:#111; cursor:pointer; overflow:hidden; border:0; padding:0; display:block; width:100% }
     .tile img, .tile video { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none }
     .tile .grid-play { position:absolute; right:6px; top:6px; width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center }
     .tile .grid-play svg { width:14px; height:14px; fill:#fff }
-    .meme-grid .grid-ad, .meme-grid .empty-feed { grid-column:1/-1 }
+    #feed .post-img-wrap img, #feed .fox-player { cursor:pointer }
 
     /* Shorts feed */
     #shortsView { display:none; position:fixed; inset:0; z-index:320; background:#000; color:#fff }
@@ -1896,15 +1895,18 @@
     #shortsFeed::-webkit-scrollbar { display:none }
     .short { position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; overflow:hidden }
     .short-media { width:100%; height:100%; max-width:560px; object-fit:contain }
-    .short-cat { position:absolute; left:14px; top:calc(14px + env(safe-area-inset-top)); background:#e91e63; color:#fff; border-radius:999px; padding:6px 14px; font-size:12px; font-weight:800 }
+    .short-cat { position:absolute; left:14px; top:calc(14px + env(safe-area-inset-top)); background:linear-gradient(90deg, rgba(233,30,99,.9), rgba(0,0,0,.35)); color:#fff; border-radius:10px; padding:7px 18px 7px 12px; font-size:12px; font-weight:800 }
     .short-close, .short-mute { position:absolute; right:12px; top:calc(10px + env(safe-area-inset-top)); z-index:5; width:44px; height:44px; border-radius:50%; border:0; background:rgba(0,0,0,.45); color:#fff; display:flex; align-items:center; justify-content:center; padding:0 }
     .short-mute { right:64px }
     .short-actions { position:absolute; right:10px; bottom:calc(24px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:12px; z-index:3 }
     .short-act { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:12px; font-weight:700; text-shadow:0 1px 3px #000 }
-    .short-act button { width:48px; height:48px; border-radius:50%; border:0; padding:0; background:rgba(0,0,0,.45); color:#fff; display:flex; align-items:center; justify-content:center }
+    .short-act button { width:48px; height:48px; border-radius:50%; border:1px solid rgba(255,255,255,.18); padding:0; background:rgba(0,0,0,.35); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); color:#fff; display:flex; align-items:center; justify-content:center }
     .short-act button.on { color:var(--accent) }
     .short-info { position:absolute; left:0; right:70px; bottom:0; padding:40px 14px calc(20px + env(safe-area-inset-bottom)); text-shadow:0 1px 3px #000; z-index:2 }
-    .short-user { display:flex; align-items:center; gap:10px; cursor:pointer; margin-bottom:8px }
+    .short-user-row { display:flex; align-items:center; gap:10px; margin-bottom:8px }
+    .short-user { display:flex; align-items:center; gap:10px; cursor:pointer; min-width:0 }
+    .short-follow { flex-shrink:0; border:1px solid #fff; border-radius:10px; background:rgba(0,0,0,.35); color:#fff; padding:6px 12px; font-size:12px; font-weight:800 }
+    .short-follow.following { border-color:rgba(255,255,255,.35); background:rgba(255,255,255,.18) }
     .short-avatar { width:40px; height:40px; border-radius:50%; border:2px solid #fff; overflow:hidden; background:#444; flex-shrink:0; display:flex; align-items:center; justify-content:center }
     .short-avatar img { width:100%; height:100%; object-fit:cover }
     .short-user b { font-size:15px }
@@ -2143,7 +2145,7 @@
           d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
       </svg> New posts - Tap to refresh</div>
     <div id="suggestBox"></div>
-    <div id="feed" class="meme-grid"></div>
+    <div id="feed"></div>
     <button class="refresh-btn" onclick="loadMemes();window.scrollTo({top:0,behavior:'smooth'})"><svg
         viewBox="0 0 24 24">
         <path
@@ -2397,6 +2399,18 @@
     function moderatorShieldSVG() {return '<svg class="moderator-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 5.5V11c0 5.4-3.8 9.4-9 11-5.2-1.6-9-5.6-9-11V5.5L12 2z"/><path d="m10.2 15.8-3.1-3.1 1.4-1.4 1.7 1.7 5.3-5.3 1.4 1.4-6.7 6.7z"/></svg>'}
     function staffBadgeHTML(e) {const role = roleForEmail(e); if (!role) return ""; if (role === "Moderator") return '<span class="staff-badge">' + moderatorShieldSVG() + ' ' + escapeHtml(role) + '</span>'; return '<span class="staff-badge">' + tickSVG() + ' ' + escapeHtml(role) + '</span>'}
     function staffBadgeSmall(e) {const role = roleForEmail(e); if (!role) return ""; if (role === "Moderator") return '<span class="staff-badge-small">' + moderatorShieldSVG() + ' ' + escapeHtml(role) + '</span>'; return '<span class="staff-badge-small">' + tickSVG() + ' ' + escapeHtml(role) + '</span>'}
+    function eyeIcon() {return '<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>'}
+    function gamingIcon() {return '<svg viewBox="0 0 24 24"><path d="M21.58 16.09l-1.09-7.66C20.21 6.46 18.52 5 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43L2.42 16.09C2.2 17.61 3.39 19 4.93 19h0.82l1.82-3.5h9.86L19.25 19h0.82C22.61 19 23.8 17.61 23.58 16.09H21.58zM7.5 12.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm10.5 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>'}
+    function memeIcon() {return '<svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>'}
+    function lifeIcon() {return '<svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>'}
+    function catIcon(c) {if (c === 'Gaming') return gamingIcon(); if (c === 'Life') return lifeIcon(); return memeIcon()}
+    function flagIcon() {return '<svg viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg>'}
+    function heartSVG() {return '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'}
+    function heartOutline() {return '<svg viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>'}
+    function commentSVG() {return '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>'}
+    function shareSVG() {return '<svg viewBox="0 0 24 24"><path d="M14 9V5l7 7-7 7v-4c-5 0-8.5 1.6-11 5 1-5 4-10 11-11z"/></svg>'}
+    function saveSVG(f) {return f ? '<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>'}
+    function deleteSVG() {return '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'}
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let currentAdminReports = [], currentAdminReport = null;
     let currentUser = null, memes = [], currentMemeId = null, currentFilter = 'all', showSavedOnly = false, pendingFile = null, currentProfileId = null, currentProfileData = null, pendingAvatarFile = null, pendingAvatarUrl = "", followingSet = new Set(), reportMemeId = null, deleteMemeId = null, adminTab = 'posts', userInterest = {}, lastMemeCount = 0, notifList = [], viewedIds = new Set(), commentsMemeId = null;
@@ -2564,7 +2578,7 @@
       else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
       else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();   // iPhone Safari
     }
-    function foxPlayerSurfaceClick(event, root) {if (event.target.closest('.fox-player-controls,.fox-player-center')) return; const video = root.querySelector('video'); if (!video) return; if (video.paused || video.ended) video.play().catch(() => { }); else video.pause()}
+    function foxPlayerSurfaceClick(event, root) {if (event.target.closest('.fox-player-controls,.fox-player-center')) return; const card = root.closest('#feed .post'); if (card) {const m = memes.find(x => "post-" + x.id === card.id); if (m) openDetail(m.id); return } const video = root.querySelector('video'); if (!video) return; if (video.paused || video.ended) video.play().catch(() => { }); else video.pause()}
     function foxCustomVideoHTML(url, extraClass = '') {
       return '<div class="fox-player paused ' + extraClass + '" onclick="foxPlayerSurfaceClick(event,this)" oncontextmenu="return false"><video class="post-video" src="' + url + '" playsinline webkit-playsinline preload="metadata" disablepictureinpicture ontimeupdate="foxPlayerUpdate(this)" onloadedmetadata="foxPlayerUpdate(this)" ondurationchange="foxPlayerUpdate(this)" onplay="foxPlayerUpdate(this)" onpause="foxPlayerUpdate(this)" onended="foxPlayerUpdate(this)" onvolumechange="foxPlayerUpdate(this)" aria-label="MemeBox video"></video><button class="fox-player-center" type="button" aria-label="Play or pause" onclick="event.stopPropagation();foxTogglePlay(this)">' + foxIcon('play') + '</button><div class="fox-player-controls" onclick="event.stopPropagation()"><button class="fox-player-play" type="button" aria-label="Play or pause" onclick="foxTogglePlay(this)">' + foxIcon('play') + '</button><span class="fox-player-time fox-player-current">0:00</span><input class="fox-player-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek video" oninput="foxSeek(this)" onpointerdown="foxSeekStart(this)" onpointerup="foxSeekEnd(this)" onpointercancel="foxSeekEnd(this)" onchange="foxSeekEnd(this)"><span class="fox-player-time fox-player-duration">0:00</span><button class="fox-player-mute" type="button" aria-label="Mute or unmute" onclick="foxToggleMute(this)">' + foxIcon('volume') + '</button><button class="fox-player-full" type="button" aria-label="Fullscreen" onclick="foxToggleFullscreen(this)">' + foxIcon('full') + '</button></div></div>';
     }
@@ -2672,13 +2686,13 @@
       const {data} = await supabaseClient.from("profiles").select("*").in("user_id", ids);
       (data || []).forEach(p => {profileCache[p.user_id] = p});
     }
-    // Re-draw the home grid without kicking the user off another screen
+    // Re-draw the home feed without kicking the user off another screen or resetting a playing video
     function refreshView() {
-      if (isShortsOpen()) {renderFeed(); updateShorts()}
-      else if (profileScreen.style.display !== "block") renderFeed();
+      if (isShortsOpen()) updateShorts();
+      else if (profileScreen.style.display !== "block") {const snap = snapshotVideo(); renderFeed(); restoreVideo(snap)}
     }
     async function loadMemes(showBannerIfNew = false) {
-      if (showBannerIfNew && isShortsOpen()) return;   // don't interrupt the Shorts feed
+      if (showBannerIfNew && (isShortsOpen() || isAnyVideoPlaying())) return;   // don't interrupt Shorts or a playing video
       document.getElementById("loading").style.display = "block"; const {data, error} = await supabaseClient.from("memes").select("*").order("created_at", {ascending: false}); if (error) {document.getElementById("loading").style.display = "none"; return } let newCount = (data || []).length; if (lastMemeCount > 0 && newCount > lastMemeCount && showBannerIfNew) {document.getElementById("newPostBanner").style.display = "flex"; document.getElementById("loading").style.display = "none"; return } memes = data || []; lastMemeCount = memes.length; document.getElementById("newPostBanner").style.display = "none"; await loadProfileCache(); for (let m of memes) {const lc = await supabaseClient.from("likes").select("*", {count: "exact", head: true}).eq("meme_id", m.id); m.likes_count = lc.count || 0; const cmRes = await supabaseClient.from("comments").select("*").eq("meme_id", m.id).order("created_at", {ascending: true}); m.comments = cmRes.data || []; if (currentUser) {const lRes = await supabaseClient.from("likes").select("*").eq("meme_id", m.id).eq("user_id", currentUser.id).maybeSingle(); m.liked = !!lRes.data; const sRes = await supabaseClient.from("saves").select("*").eq("meme_id", m.id).eq("user_id", currentUser.id).maybeSingle(); m.saved = !!sRes.data} else {m.liked = false; m.saved = false} } document.getElementById("loading").style.display = "none"; refreshView(); renderSuggest();
       // Open a shared post link (…/post/#POSTID) once the posts are loaded
       if (pendingRoutePostId) {
@@ -2707,15 +2721,59 @@
         const cnt = await supabaseClient.from("meme_views").select("*", {count: "exact", head: true}).eq("meme_id", id);
         const uniqueViews = cnt.count || m.views || 0;
         m.views = uniqueViews;
+        let el = document.querySelector('[data-view="' + id + '"]'); if (el) el.innerHTML = eyeIcon() + formatViews(uniqueViews);
         await supabaseClient.from("memes").update({views: uniqueViews}).eq("id", id);
       } catch (e) {
         let newViews = (m.views || 0) + 1; m.views = newViews;
+        let el = document.querySelector('[data-view="' + id + '"]'); if (el) el.innerHTML = eyeIcon() + formatViews(newViews);
       }
     }
     async function renderSuggest() {const box = document.getElementById("suggestBox"); if (!currentUser) {box.innerHTML = ""; return } const {data: profs} = await supabaseClient.from("profiles").select("*").limit(20); (profs || []).forEach(p => {profileCache[p.user_id] = p}); let candidates = (profs || []).filter(p => p.user_id !== currentUser.id && !followingSet.has(p.user_id)).slice(0, 8); if (!candidates.length) {box.innerHTML = ""; return } box.innerHTML = '<div class="suggest-box"><h4>Suggested for you</h4><div class="suggest-scroll">' + candidates.map(p => '<div class="suggest-card"><img src="' + (p.avatar_url || 'foxra-logo.png') + '" onclick="openProfile(\'' + p.user_id + '\')"><b onclick="openProfile(\'' + p.user_id + '\')">' + escapeHtml(p.display_name) + '</b><span>' + (p.username ? '@' + escapeHtml(p.username) : 'Suggested for you') + '</span><button onclick="toggleFollow(\'' + p.user_id + '\')">Follow</button></div>').join("") + '</div></div>'}
     function tileHTML(p, handler) {
       const url = escapeHtml(p.image_url || "");
       return '<button type="button" class="tile" aria-label="Open meme" onclick="' + handler + '(\'' + p.id + '\')">' + (isVideoPost(p) ? '<video src="' + url + '#t=0.1" muted playsinline preload="metadata"></video><span class="grid-play">' + foxIcon('play') + '</span>' : '<img src="' + url + '" loading="lazy" alt="">') + '</button>';
+    }
+    function createPost(m) {
+      const div = document.createElement("div"); div.className = "post"; div.id = "post-" + m.id;
+      const isMe = currentUser && currentUser.id === m.user_id;
+      const isFollowing = followingSet.has(m.user_id);
+      let followBtn = "";
+      if (!isMe) {if (!currentUser) followBtn = '<button class="post-follow-btn" onclick="event.stopPropagation();loginWithGoogle()">Follow</button>'; else followBtn = '<button class="post-follow-btn ' + (isFollowing ? 'following' : '') + '" data-follow="' + m.user_id + '" onclick="event.stopPropagation();toggleFollowFromPost(\'' + m.user_id + '\',this)">' + (isFollowing ? 'Following' : 'Follow') + '</button>'}
+      let reportBtn = !isMe ? '<button class="post-report-btn" title="Report" onclick="event.stopPropagation();openReportModal(\'' + m.id + '\')">' + flagIcon() + '</button>' : "";
+      const postEmail = m.user_email || (currentUser && m.user_id === currentUser.id ? currentUser.email : "");
+      const staffBadge = staffBadgeHTML(postEmail);
+      const commentCount = (m.comments || []).length;
+      const handle = handleHTML(m.user_id);
+      div.innerHTML = '<div class="post-header"><div class="post-avatar" onclick="openProfile(\'' + m.user_id + '\')"><img src="' + (m.user_avatar || 'foxra-logo.png') + '"></div><div class="post-user" onclick="openProfile(\'' + m.user_id + '\')"><b>' + escapeHtml(m.user_name || "Meme Hub LK") + staffBadge + ' <span class="cat-badge">' + catIcon(m.category) + ' ' + escapeHtml(m.category || 'Relatable') + '</span></b><small>' + (handle ? handle + ' · ' : '') + timeAgo(m.created_at) + '</small></div>' + followBtn + reportBtn + (canModerateContent() ? '<div class="post-more" onclick="event.stopPropagation();openDeleteModal(\'' + m.id + '\')">' + deleteSVG() + '</div>' : '') + '</div><div class="post-img-wrap">' + renderPostMedia(m) + '</div><div class="post-actions"><div class="stat card-like" onclick="toggleLike(\'' + m.id + '\')"><button class="' + (m.liked ? 'liked' : '') + '">' + (m.liked ? heartSVG() : heartOutline()) + '</button><span>' + formatViews(m.likes_count || 0) + '</span></div><div class="stat card-comment" onclick="openCommentsPanel(\'' + m.id + '\')"><button>' + commentSVG() + '</button><span>' + formatViews(commentCount) + '</span></div><button onclick="shareMeme(\'' + m.id + '\')" style="padding-top:2px">' + shareSVG() + '</button><div class="spacer"></div><div class="views-right"><span class="views-text" data-view="' + m.id + '">' + eyeIcon() + formatViews(m.views) + '</span><button class="card-save" onclick="toggleSave(\'' + m.id + '\')">' + saveSVG(m.saved) + '</button></div></div><div class="caption">' + escapeHtml(m.caption || "") + '</div><div class="post-time">' + timeAgo(m.created_at).toUpperCase() + '</div>';
+      setTimeout(() => {
+        const img = div.querySelector(".post-img-wrap");
+        if (img) {let obs = new IntersectionObserver((entries) => {entries.forEach(en => {if (en.isIntersecting) {addView(m.id); obs.disconnect()} })}, {threshold: 0.5}); obs.observe(img)}
+        // Pause the video automatically when it scrolls out of view
+        const vid = div.querySelector("video.post-video");
+        if (vid) {new IntersectionObserver((entries) => {entries.forEach(en => {if (!en.isIntersecting && !vid.paused && !(document.fullscreenElement || document.webkitFullscreenElement)) vid.pause()})}, {threshold: 0.2}).observe(vid)}
+      }, 0);
+      return div;
+    }
+    // Keep the home cards in step with what happens in Shorts and comments
+    function paintCards() {
+      feedEl.querySelectorAll(".post").forEach(card => {
+        const m = memes.find(x => "post-" + x.id === card.id);
+        if (!m) {card.remove(); return }
+        if (!m.comments) return;   // still loading
+        const like = card.querySelector(".card-like");
+        like.querySelector("button").className = m.liked ? "liked" : "";
+        like.querySelector("button").innerHTML = m.liked ? heartSVG() : heartOutline();
+        like.querySelector("span").textContent = formatViews(m.likes_count || 0);
+        card.querySelector(".card-comment span").textContent = formatViews(m.comments.length);
+        card.querySelector(".card-save").innerHTML = saveSVG(m.saved);
+      });
+    }
+    function paintFollowButtons() {
+      document.querySelectorAll("[data-follow]").forEach(b => {
+        const on = followingSet.has(b.dataset.follow);
+        b.textContent = on ? "Following" : "Follow";
+        b.classList.toggle("following", on);
+      });
     }
     function escapeHtml(s) {return String(s || "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]))}
     // While Shorts is open this only redraws the grid underneath
@@ -2728,10 +2786,12 @@
         welcomeScreen.style.display = empty ? "flex" : "none";
         homeScreen.style.display = empty ? "none" : "block";
       }
-      feedEl.innerHTML = list.length ? list.map((m, i) => tileHTML(m, "openDetail") + (i === 5 ? '<div class="grid-ad"><div class="sponsored">Sponsored</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png" alt="Sponsored"></a></div></div>' : '')).join("") : '<div class="empty-feed">No posts yet</div>';
+      feedEl.innerHTML = "";
+      if (!list.length) {feedEl.innerHTML = '<div class="empty-feed">No posts yet</div>'; return }
+      list.forEach((m, i) => {feedEl.appendChild(createPost(m)); if (i === 1) {const ad = document.createElement("div"); ad.innerHTML = '<div class="sponsored">Sponsored</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png" alt="Sponsored"></a></div>'; feedEl.appendChild(ad)} });
     }
     async function toggleLike(id) {if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } const m = memes.find(x => x.id === id); if (!m || m.busy) return; m.busy = true; const was = !!m.liked; m.liked = !was; m.likes_count = Math.max(0, (m.likes_count || 0) + (was ? -1 : 1)); updateShorts(); const {error} = was ? await supabaseClient.from("likes").delete().eq("meme_id", id).eq("user_id", currentUser.id) : await supabaseClient.from("likes").insert({meme_id: id, user_id: currentUser.id}); m.busy = false; if (error) {m.liked = was; m.likes_count = Math.max(0, m.likes_count + (was ? 1 : -1)); updateShorts(); showToast("Could not save like") } else if (!was) userInterest[m.category] = (userInterest[m.category] || 0) + 1}
-    async function toggleSave(id) {if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } const m = memes.find(x => x.id === id); if (!m) return; const was = !!m.saved; const {error} = was ? await supabaseClient.from("saves").delete().eq("meme_id", id).eq("user_id", currentUser.id) : await supabaseClient.from("saves").insert({meme_id: id, user_id: currentUser.id}); if (error) {showToast("Could not save"); return } m.saved = !was; updateShorts(); renderFeed(); showToast(was ? "Removed from Saved" : "Saved")}
+    async function toggleSave(id) {if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } const m = memes.find(x => x.id === id); if (!m) return; const was = !!m.saved; const {error} = was ? await supabaseClient.from("saves").delete().eq("meme_id", id).eq("user_id", currentUser.id) : await supabaseClient.from("saves").insert({meme_id: id, user_id: currentUser.id}); if (error) {showToast("Could not save"); return } m.saved = !was; updateShorts(); if (showSavedOnly || currentFilter === "saved") renderFeed(); showToast(was ? "Removed from Saved" : "Saved")}
     function openCommenterProfile(userId) {if (!userId) return; closeCommentsPanel(); openProfile(userId)}
     async function openCommentsPanel(id) {
       commentsMemeId = id;
@@ -2819,7 +2879,8 @@
       profileScreen.scrollTop = 0;
       window.scrollTo({top: 0});
     }
-    async function toggleFollow(tid) {if (!currentUser) {loginWithGoogle(); return } if (followingSet.has(tid)) {await supabaseClient.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", tid); followingSet.delete(tid); showToast("Unfollowed")} else {await supabaseClient.from("follows").insert({follower_id: currentUser.id, following_id: tid}); followingSet.add(tid); showToast("Followed")} if (currentProfileId) openProfile(currentProfileId); else renderFeed(); renderSuggest();}
+    async function toggleFollow(tid) {if (!currentUser) {loginWithGoogle(); return } if (followingSet.has(tid)) {await supabaseClient.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", tid); followingSet.delete(tid); showToast("Unfollowed")} else {await supabaseClient.from("follows").insert({follower_id: currentUser.id, following_id: tid}); followingSet.add(tid); showToast("Followed")} paintFollowButtons(); if (currentProfileId) openProfile(currentProfileId); else renderFeed(); renderSuggest();}
+    async function toggleFollowFromPost(tid) {if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } const was = followingSet.has(tid); const {error} = was ? await supabaseClient.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", tid) : await supabaseClient.from("follows").insert({follower_id: currentUser.id, following_id: tid}); if (error) {showToast("Could not update follow"); return } if (was) followingSet.delete(tid); else followingSet.add(tid); paintFollowButtons(); showToast(was ? "Unfollowed" : "Followed"); renderSuggest()}
     async function showFollowList(type, uid) {const le = document.getElementById("followList"), g = document.getElementById("profileGrid"); g.style.display = "none"; le.style.display = "block"; let ids = []; if (type === 'followers') {const {data} = await supabaseClient.from("follows").select("follower_id").eq("following_id", uid); ids = (data || []).map(r => r.follower_id)} else {const {data} = await supabaseClient.from("follows").select("following_id").eq("follower_id", uid); ids = (data || []).map(r => r.following_id)} if (!ids.length) {le.innerHTML = '<div style="text-align:center;color:#888;padding:20px">No ' + type + ' yet</div><div style="padding:0 14px"><button class="btn-edit" style="width:100%" onclick="openProfile(\'' + uid + '\')">Back</button></div>'; return } const {data: profs} = await supabaseClient.from("profiles").select("*").in("user_id", ids); (profs || []).forEach(p => {profileCache[p.user_id] = p}); le.innerHTML = '<div style="padding:10px 14px;font-weight:800">' + (type === 'followers' ? 'Followers' : 'Following') + '</div>' + (profs || []).map(p => '<div class="follow-list-item"><img src="' + (p.avatar_url || 'foxra-logo.png') + '" onclick="openProfile(\'' + p.user_id + '\')"><b onclick="openProfile(\'' + p.user_id + '\')">' + escapeHtml(p.display_name) + (p.username ? '<br><span style="color:#888;font-size:12px;font-weight:400">@' + escapeHtml(p.username) + '</span>' : '') + '</b><button onclick="openProfile(\'' + p.user_id + '\')">View</button></div>').join("") + '<div style="padding:10px 14px"><button class="btn-edit" style="width:100%" onclick="openProfile(\'' + uid + '\')">Back</button></div>'}
 
     /* ================= EDIT PROFILE + USERNAME ================= */
@@ -2999,11 +3060,14 @@
         + act("s-save", "bookmark", "Save")
         + (canModerateContent() ? act("s-delete", "trash", "Delete") : '')
         + '</div>'
-        + '<div class="short-info"><div class="short-user"><span class="short-avatar">' + (hasAvatar ? '<img src="' + escapeHtml(avatar) + '" alt="">' : icon("person")) + '</span><b>' + escapeHtml(prof.display_name || m.user_name || "MemeBox user") + staffBadgeSmall(m.user_email) + '</b></div><div class="short-caption">' + escapeHtml(m.caption || "") + '</div></div>';
+        + '<div class="short-info"><div class="short-user-row"><div class="short-user"><span class="short-avatar">' + (hasAvatar ? '<img src="' + escapeHtml(avatar) + '" alt="">' : icon("person")) + '</span><b>' + escapeHtml(prof.display_name || m.user_name || "MemeBox user") + staffBadgeSmall(m.user_email) + '</b></div>'
+        + (isMe ? '' : '<button type="button" class="short-follow' + (followingSet.has(m.user_id) ? ' following' : '') + '" data-follow="' + escapeHtml(m.user_id) + '">' + (followingSet.has(m.user_id) ? 'Following' : 'Follow') + '</button>')
+        + '</div><div class="short-caption">' + escapeHtml(m.caption || "") + '</div></div>';
       const img = el.querySelector(".short-avatar img");
       if (img) img.onerror = () => {img.parentNode.innerHTML = icon("person")};
       const on = (sel, fn) => {const n = el.querySelector(sel); if (n) n.onclick = fn};
       on(".short-user", () => openProfile(m.user_id));
+      on(".short-follow", () => toggleFollowFromPost(m.user_id));
       on(".s-like", () => toggleLike(m.id));
       on(".s-comment", () => openCommentsPanel(m.id));
       on(".s-share", () => shareMeme(m.id));
@@ -3022,6 +3086,7 @@
       el.querySelector(".s-comment-count").textContent = formatViews((m.comments || []).length);
     }
     function updateShorts() {
+      paintCards();
       if (!isShortsOpen()) return;
       shortsFeed.querySelectorAll(".short").forEach(el => {const m = memes.find(x => String(x.id) === el.dataset.id); if (m && m.comments) paintShort(el, m)});
     }
@@ -3060,7 +3125,11 @@
       currentMemeId = null;
       const base = shortsBase; shortsBase = null;
       if (base && base.profileId) openProfile(base.profileId, {noRoute: true});
-      else {currentProfileId = null; renderFeed()}
+      else {
+        currentProfileId = null;
+        if (homeScreen.style.display === "block") updateShorts();   // home is still there: keep the scroll position
+        else renderFeed();
+      }
     }
     function removeShort(id) {
       if (!isShortsOpen()) return;
