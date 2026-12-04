@@ -27,11 +27,7 @@
 
     body {
       margin: 0;
-      background: url(Background.jpg);
-      background-repeat: no-repeat;
-      background-size: cover;
-      background-position: center center;
-      background-attachment: fixed;
+      background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif
     }
@@ -1878,7 +1874,7 @@
 
     /* ================= MemeBox ================= */
     .brand { display:flex; align-items:center; flex-shrink:0; background:none; border:0; padding:0 }
-    .brand svg { width:38px; height:38px }
+    .brand img { width:38px; height:38px; object-fit:contain }
     .ic { width:24px; height:24px; fill:currentColor }
 
     /* Profile grid tiles */
@@ -1970,6 +1966,28 @@
       body.light #loginBtn svg path { fill:#FFC107 }
     }
     @media(min-width:601px) { body.light .header-icons > button svg path { fill:#111 } }
+
+    /* Header and bottom bar: same colour as the page, see-through with blur */
+    :root { --bg:#000; --bar:rgba(0,0,0,.65) }
+    body.light { --bg:#f2f2f2; --bar:rgba(242,242,242,.65) }
+    body, body.light { background:var(--bg) }
+    /* blur sits on ::before so the fixed mobile bottom bar is not trapped inside the header */
+    header, body.light header { background:transparent }
+    header::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--bar); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px) }
+    @media(max-width:600px) {
+      .header-icons, body.light .header-icons { background:var(--bar); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px) }
+    }
+
+    /* Home cards in light mode */
+    body.light .post { background:#fff; border-color:#ddd; box-shadow:none }
+    body.light .post-actions svg path, body.light .views-right .views-text svg path { fill:#111 }
+    body.light .post-actions button.liked svg path { fill:var(--accent) }
+    body.light .stat span, body.light .views-right .views-text { color:#111 }
+    body.light .post-follow-btn.following { background:#e2e2e2 !important; color:#111 !important }
+
+    /* Category tag: white */
+    .cat-badge { background:#fff; color:#000; border:1px solid #ddd }
+    .cat-badge svg path { fill:#000 }
   </style>
 </head>
 
@@ -1980,7 +1998,7 @@
     <div class="splash-from">from<b>FOXRA STUDIO</b></div>
   </div>
   <header>
-    <a class="brand" href="https://memehublk.github.io/feed/" aria-label="MemeBox home"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="#ff8400"/><path d="M12 34V14h5l7 10 7-10h5v20h-5V23l-7 9.5-7-9.5v11z" fill="#fff"/></svg></a>
+    <a class="brand" href="https://memehublk.github.io/feed/" aria-label="MemeBox home"><img src="foxra-logo.png" alt="MemeBox"></a>
     <div class="header-search"><input type="search" id="searchInput" placeholder="Search users, @username, posts..."
         oninput="onSearchInput()" autocomplete="off">
       <div id="searchResults"></div>
@@ -2450,10 +2468,10 @@
     }
     async function loadFollowing() {followingSet.clear(); if (!currentUser) return; const {data} = await supabaseClient.from("follows").select("following_id").eq("follower_id", currentUser.id); (data || []).forEach(r => followingSet.add(r.following_id))}
     async function loadInterest() {userInterest = {}; if (!currentUser) return; const {data} = await supabaseClient.from("likes").select("meme_id").eq("user_id", currentUser.id); if (!data) return; for (let l of data) {let m = memes.find(x => x.id === l.meme_id); if (m && m.category) userInterest[m.category] = (userInterest[m.category] || 0) + 1} }
-    function updateLoginUI() {const ab = document.getElementById("topAdminBtn"), ap = document.getElementById("adminPanel"); if (currentUser) {loginBtn.style.display = "none"; if (canOpenAdminPanel()) ab.style.display = "flex"; else {ab.style.display = "none"; if (ap) ap.style.display = "none"} userAvatar.src = currentUser.user_metadata?.avatar_url || "foxra-logo.png"; userAvatar.style.display = "block"; loadMyAvatar()} else {loginBtn.innerHTML = GOOGLE_SVG + "<span>Login</span>"; loginBtn.onclick = loginWithGoogle; loginBtn.style.display = "flex"; userAvatar.style.display = "none"; ab.style.display = "none"; if (ap) ap.style.display = "none"} }
-    async function loadMyAvatar() {if (!currentUser) return; const {data} = await supabaseClient.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle(); if (data) {myProfile = data; profileCache[currentUser.id] = data; if (data.avatar_url) userAvatar.src = data.avatar_url} }
+    function updateLoginUI() {const ab = document.getElementById("topAdminBtn"), ap = document.getElementById("adminPanel"); if (currentUser) {loginBtn.style.display = "none"; if (canOpenAdminPanel()) ab.style.display = "flex"; else {ab.style.display = "none"; if (ap) ap.style.display = "none"} userAvatar.src = smallAvatar(currentUser.user_metadata?.avatar_url || "foxra-logo.png"); userAvatar.style.display = "block"; loadMyAvatar()} else {loginBtn.innerHTML = GOOGLE_SVG + "<span>Login</span>"; loginBtn.onclick = loginWithGoogle; loginBtn.style.display = "flex"; userAvatar.style.display = "none"; ab.style.display = "none"; if (ap) ap.style.display = "none"} }
+    async function loadMyAvatar() {if (!currentUser) return; const {data} = await supabaseClient.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle(); if (data) {myProfile = data; profileCache[currentUser.id] = data; if (data.avatar_url) userAvatar.src = smallAvatar(data.avatar_url)} }
     async function loadNotifs() {if (!currentUser) return; const {data} = await supabaseClient.from("notifications").select("*").eq("user_id", currentUser.id).order("created_at", {ascending: false}).limit(30); notifList = data || []; let unread = notifList.filter(n => !n.is_read).length; let b = document.getElementById("notifBadge"); b.textContent = unread; b.style.display = unread ? "flex" : "none"}
-    async function toggleNotifPanel() {const p = document.getElementById("notifPanel"); if (p.style.display === "block") {p.style.display = "none"; document.body.style.overflow = ""; return } if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } pauseAllVideos(); await loadNotifs(); p.style.display = "block"; document.body.style.overflow = "hidden"; document.getElementById("notifList").innerHTML = notifList.length ? notifList.map(n => '<div class="notif-item ' + (n.is_read ? '' : 'unread') + '" onclick="openNotif(\'' + n.id + '\',\'' + (n.meme_id || '') + '\',\'' + (n.from_user_id || '') + '\',\'' + (n.type || '') + '\')"><img src="' + (n.from_avatar || 'foxra-logo.png') + '"><div style="flex:1;font-size:13px"><b>' + escapeHtml(n.from_name || 'MemeBox') + '</b> ' + escapeHtml(n.message) + '<br><small style="color:#888">' + timeAgo(n.created_at) + '</small></div></div>').join("") : '<div style="text-align:center;color:#888;padding:20px">No notifications yet</div>'; document.getElementById("notifBadge").style.display = "none"}
+    async function toggleNotifPanel() {const p = document.getElementById("notifPanel"); if (p.style.display === "block") {p.style.display = "none"; document.body.style.overflow = ""; return } if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } pauseAllVideos(); await loadNotifs(); p.style.display = "block"; document.body.style.overflow = "hidden"; document.getElementById("notifList").innerHTML = notifList.length ? notifList.map(n => '<div class="notif-item ' + (n.is_read ? '' : 'unread') + '" onclick="openNotif(\'' + n.id + '\',\'' + (n.meme_id || '') + '\',\'' + (n.from_user_id || '') + '\',\'' + (n.type || '') + '\')"><img src="' + smallAvatar(n.from_avatar || 'foxra-logo.png') + '"><div style="flex:1;font-size:13px"><b>' + escapeHtml(n.from_name || 'MemeBox') + '</b> ' + escapeHtml(n.message) + '<br><small style="color:#888">' + timeAgo(n.created_at) + '</small></div></div>').join("") : '<div style="text-align:center;color:#888;padding:20px">No notifications yet</div>'; document.getElementById("notifBadge").style.display = "none"}
     async function markAllRead() {if (!currentUser) return; await supabaseClient.from("notifications").update({is_read: true}).eq("user_id", currentUser.id).eq("is_read", false); loadNotifs(); document.getElementById("notifList").innerHTML = '<div style="text-align:center;color:#888;padding:20px">All read</div>'}
     async function openNotif(id, memeId, fromId, type) {await supabaseClient.from("notifications").update({is_read: true}).eq("id", id); document.getElementById("notifPanel").style.display = "none"; document.body.style.overflow = ""; if (type === "monetize_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("monetize")} else if (memeId && memeId !== 'null' && memeId !== '') openDetail(memeId); else if (fromId) openProfile(fromId); loadNotifs()}
     async function sendNotifToFollowers(meme) {if (!currentUser) return; const {data: followers} = await supabaseClient.from("follows").select("follower_id").eq("following_id", currentUser.id); if (!followers || !followers.length) return; const {data: prof} = await supabaseClient.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle(); for (let f of followers) {await supabaseClient.from("notifications").insert({user_id: f.follower_id, from_user_id: currentUser.id, from_name: prof?.display_name || currentUser.email.split("@")[0], from_avatar: prof?.avatar_url || "foxra-logo.png", type: "new_post", message: "posted a new " + (meme.category || 'Meme') + " post", meme_id: meme.id})} }
@@ -2471,7 +2489,7 @@
       if (!data || !data.length) {box.style.display = "none"; return }
       data.forEach(u => {profileCache[u.user_id] = u});
       box.style.display = "block";
-      box.innerHTML = data.map(u => '<div class="search-user" onclick="selectSearchUser(\'' + u.user_id + '\')"><img src="' + (u.avatar_url || 'foxra-logo.png') + '"><div class="su-names"><b>' + escapeHtml(u.display_name) + '</b>' + (u.username ? '<span class="su-handle">@' + escapeHtml(u.username) + '</span>' : '') + '</div><small>View</small></div>').join("");
+      box.innerHTML = data.map(u => '<div class="search-user" onclick="selectSearchUser(\'' + u.user_id + '\')"><img src="' + smallAvatar(u.avatar_url || 'foxra-logo.png') + '"><div class="su-names"><b>' + escapeHtml(u.display_name) + '</b>' + (u.username ? '<span class="su-handle">@' + escapeHtml(u.username) + '</span>' : '') + '</div><small>View</small></div>').join("");
     }
     function selectSearchUser(id) {document.getElementById("searchResults").style.display = "none"; document.getElementById("searchInput").value = ""; openProfile(id)}
     document.addEventListener("click", e => {if (!e.target.closest(".header-search")) document.getElementById("searchResults").style.display = "none"});
@@ -2728,7 +2746,7 @@
         let el = document.querySelector('[data-view="' + id + '"]'); if (el) el.innerHTML = eyeIcon() + formatViews(newViews);
       }
     }
-    async function renderSuggest() {const box = document.getElementById("suggestBox"); if (!currentUser) {box.innerHTML = ""; return } const {data: profs} = await supabaseClient.from("profiles").select("*").limit(20); (profs || []).forEach(p => {profileCache[p.user_id] = p}); let candidates = (profs || []).filter(p => p.user_id !== currentUser.id && !followingSet.has(p.user_id)).slice(0, 8); if (!candidates.length) {box.innerHTML = ""; return } box.innerHTML = '<div class="suggest-box"><h4>Suggested for you</h4><div class="suggest-scroll">' + candidates.map(p => '<div class="suggest-card"><img src="' + (p.avatar_url || 'foxra-logo.png') + '" onclick="openProfile(\'' + p.user_id + '\')"><b onclick="openProfile(\'' + p.user_id + '\')">' + escapeHtml(p.display_name) + '</b><span>' + (p.username ? '@' + escapeHtml(p.username) : 'Suggested for you') + '</span><button onclick="toggleFollow(\'' + p.user_id + '\')">Follow</button></div>').join("") + '</div></div>'}
+    async function renderSuggest() {const box = document.getElementById("suggestBox"); if (!currentUser) {box.innerHTML = ""; return } const {data: profs} = await supabaseClient.from("profiles").select("*").limit(20); (profs || []).forEach(p => {profileCache[p.user_id] = p}); let candidates = (profs || []).filter(p => p.user_id !== currentUser.id && !followingSet.has(p.user_id)).slice(0, 8); if (!candidates.length) {box.innerHTML = ""; return } box.innerHTML = '<div class="suggest-box"><h4>Suggested for you</h4><div class="suggest-scroll">' + candidates.map(p => '<div class="suggest-card"><img src="' + smallAvatar(p.avatar_url || 'foxra-logo.png') + '" onclick="openProfile(\'' + p.user_id + '\')"><b onclick="openProfile(\'' + p.user_id + '\')">' + escapeHtml(p.display_name) + '</b><span>' + (p.username ? '@' + escapeHtml(p.username) : 'Suggested for you') + '</span><button onclick="toggleFollow(\'' + p.user_id + '\')">Follow</button></div>').join("") + '</div></div>'}
     function tileHTML(p, handler) {
       const url = escapeHtml(p.image_url || "");
       return '<button type="button" class="tile" aria-label="Open meme" onclick="' + handler + '(\'' + p.id + '\')">' + (isVideoPost(p) ? '<video src="' + url + '#t=0.1" muted playsinline preload="metadata"></video><span class="grid-play">' + foxIcon('play') + '</span>' : '<img src="' + url + '" loading="lazy" alt="">') + '</button>';
@@ -2744,7 +2762,7 @@
       const staffBadge = staffBadgeHTML(postEmail);
       const commentCount = (m.comments || []).length;
       const handle = handleHTML(m.user_id);
-      div.innerHTML = '<div class="post-header"><div class="post-avatar" onclick="openProfile(\'' + m.user_id + '\')"><img src="' + (m.user_avatar || 'foxra-logo.png') + '"></div><div class="post-user" onclick="openProfile(\'' + m.user_id + '\')"><b>' + escapeHtml(m.user_name || "Meme Hub LK") + staffBadge + ' <span class="cat-badge">' + catIcon(m.category) + ' ' + escapeHtml(m.category || 'Relatable') + '</span></b><small>' + (handle ? handle + ' · ' : '') + timeAgo(m.created_at) + '</small></div>' + followBtn + reportBtn + (canModerateContent() ? '<div class="post-more" onclick="event.stopPropagation();openDeleteModal(\'' + m.id + '\')">' + deleteSVG() + '</div>' : '') + '</div><div class="post-img-wrap">' + renderPostMedia(m) + '</div><div class="post-actions"><div class="stat card-like" onclick="toggleLike(\'' + m.id + '\')"><button class="' + (m.liked ? 'liked' : '') + '">' + (m.liked ? heartSVG() : heartOutline()) + '</button><span>' + formatViews(m.likes_count || 0) + '</span></div><div class="stat card-comment" onclick="openCommentsPanel(\'' + m.id + '\')"><button>' + commentSVG() + '</button><span>' + formatViews(commentCount) + '</span></div><button onclick="shareMeme(\'' + m.id + '\')" style="padding-top:2px">' + shareSVG() + '</button><div class="spacer"></div><div class="views-right"><span class="views-text" data-view="' + m.id + '">' + eyeIcon() + formatViews(m.views) + '</span><button class="card-save" onclick="toggleSave(\'' + m.id + '\')">' + saveSVG(m.saved) + '</button></div></div><div class="caption">' + escapeHtml(m.caption || "") + '</div><div class="post-time">' + timeAgo(m.created_at).toUpperCase() + '</div>';
+      div.innerHTML = '<div class="post-header"><div class="post-avatar" onclick="openProfile(\'' + m.user_id + '\')"><img src="' + smallAvatar(m.user_avatar || 'foxra-logo.png') + '"></div><div class="post-user" onclick="openProfile(\'' + m.user_id + '\')"><b>' + escapeHtml(m.user_name || "Meme Hub LK") + staffBadge + ' <span class="cat-badge">' + catIcon(m.category) + ' ' + escapeHtml(m.category || 'Relatable') + '</span></b><small>' + (handle ? handle + ' · ' : '') + timeAgo(m.created_at) + '</small></div>' + followBtn + reportBtn + (canModerateContent() ? '<div class="post-more" onclick="event.stopPropagation();openDeleteModal(\'' + m.id + '\')">' + deleteSVG() + '</div>' : '') + '</div><div class="post-img-wrap">' + renderPostMedia(m) + '</div><div class="post-actions"><div class="stat card-like" onclick="toggleLike(\'' + m.id + '\')"><button class="' + (m.liked ? 'liked' : '') + '">' + (m.liked ? heartSVG() : heartOutline()) + '</button><span>' + formatViews(m.likes_count || 0) + '</span></div><div class="stat card-comment" onclick="openCommentsPanel(\'' + m.id + '\')"><button>' + commentSVG() + '</button><span>' + formatViews(commentCount) + '</span></div><button onclick="shareMeme(\'' + m.id + '\')" style="padding-top:2px">' + shareSVG() + '</button><div class="spacer"></div><div class="views-right"><span class="views-text" data-view="' + m.id + '">' + eyeIcon() + formatViews(m.views) + '</span><button class="card-save" onclick="toggleSave(\'' + m.id + '\')">' + saveSVG(m.saved) + '</button></div></div><div class="caption">' + escapeHtml(m.caption || "") + '</div><div class="post-time">' + timeAgo(m.created_at).toUpperCase() + '</div>';
       setTimeout(() => {
         const img = div.querySelector(".post-img-wrap");
         if (img) {let obs = new IntersectionObserver((entries) => {entries.forEach(en => {if (en.isIntersecting) {addView(m.id); obs.disconnect()} })}, {threshold: 0.5}); obs.observe(img)}
@@ -2774,6 +2792,13 @@
         b.textContent = on ? "Following" : "Follow";
         b.classList.toggle("following", on);
       });
+    }
+    // Smaller avatar files for display. Stored URLs are not changed.
+    function smallAvatar(u) {
+      u = String(u || "");
+      if (u.includes("res.cloudinary.com/") && u.includes("/image/upload/")) return u.replace("/image/upload/", "/image/upload/w_200,h_200,c_fill,q_40/");
+      if (u.includes("googleusercontent.com/")) return u.replace(/=s\d+(-c)?$/, "=s48-c");
+      return u;
     }
     function escapeHtml(s) {return String(s || "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]))}
     // While Shorts is open this only redraws the grid underneath
@@ -2810,7 +2835,7 @@
       document.getElementById("commentsList").innerHTML = m.comments.length ? m.comments.map(c => {
         let av = c.user_avatar || avatarMap[c.user_id] || "foxra-logo.png";
         const h = handleHTML(c.user_id);
-        return '<div class="comment-full" onclick="openCommenterProfile(\'' + c.user_id + '\')"><img src="' + av + '" onerror="this.src=\'foxra-logo.png\'"><div><b>' + escapeHtml(c.user_name || "user") + '</b>' + (h ? '<small>' + h + '</small>' : '') + '<small>' + timeAgo(c.created_at) + '</small><p>' + escapeHtml(c.text) + '</p></div></div>';
+        return '<div class="comment-full" onclick="openCommenterProfile(\'' + c.user_id + '\')"><img src="' + smallAvatar(av) + '" onerror="this.src=\'foxra-logo.png\'"><div><b>' + escapeHtml(c.user_name || "user") + '</b>' + (h ? '<small>' + h + '</small>' : '') + '<small>' + timeAgo(c.created_at) + '</small><p>' + escapeHtml(c.text) + '</p></div></div>';
       }).join("") : '<div style="text-align:center;color:#888;padding:30px">No comments yet. Be first!</div>';
       document.getElementById("commentsPanel").style.display = "block"; document.body.style.overflow = "hidden";
       document.getElementById("commentsInput").value = ""; setTimeout(() => document.getElementById("commentsInput").focus(), 100);
@@ -2874,14 +2899,14 @@
       const fcRes = await supabaseClient.from("follows").select("*", {count: "exact", head: true}).eq("following_id", userId);
       const fgRes = await supabaseClient.from("follows").select("*", {count: "exact", head: true}).eq("follower_id", userId);
       let isF = followingSet.has(userId); const isMe = currentUser && currentUser.id === userId;
-      document.getElementById("profileContent").innerHTML = '<div class="profile-top"><img src="' + (prof.avatar_url || 'foxra-logo.png') + '"><div class="profile-stats"><div><b>' + userPosts.length + '</b><span>Posts</span></div><div onclick="showFollowList(\'followers\',\'' + userId + '\')" style="cursor:pointer"><b>' + (fcRes.count || 0) + '</b><span>Followers</span></div><div onclick="showFollowList(\'following\',\'' + userId + '\')" style="cursor:pointer"><b>' + (fgRes.count || 0) + '</b><span>Following</span></div></div></div><div class="profile-name">' + escapeHtml(prof.display_name) + ' ' + staffBadgeHTML(userEmail) + '</div>' + (prof.username ? '<div class="profile-handle">@' + escapeHtml(prof.username) + '</div>' : '') + '<div class="profile-bio">' + escapeHtml(prof.bio || "") + '</div>' + totalsHTML + '<div class="profile-btns">' + (isMe ? '<button class="btn-edit" onclick="openEditModal()">Edit Profile</button><button class="btn-logout" onclick="logout()">Logout</button><button class="btn-delete-account" onclick="openDeleteAccountModal()">Delete Account</button>' : currentUser ? '<button class="' + (isF ? 'btn-following' : 'btn-follow') + '" onclick="toggleFollow(\'' + userId + '\')">' + (isF ? 'Following' : 'Follow') + '</button>' : '<button class="btn-follow" onclick="loginWithGoogle()">Follow</button>') + shareBtn + '</div>';
+      document.getElementById("profileContent").innerHTML = '<div class="profile-top"><img src="' + smallAvatar(prof.avatar_url || 'foxra-logo.png') + '"><div class="profile-stats"><div><b>' + userPosts.length + '</b><span>Posts</span></div><div onclick="showFollowList(\'followers\',\'' + userId + '\')" style="cursor:pointer"><b>' + (fcRes.count || 0) + '</b><span>Followers</span></div><div onclick="showFollowList(\'following\',\'' + userId + '\')" style="cursor:pointer"><b>' + (fgRes.count || 0) + '</b><span>Following</span></div></div></div><div class="profile-name">' + escapeHtml(prof.display_name) + ' ' + staffBadgeHTML(userEmail) + '</div>' + (prof.username ? '<div class="profile-handle">@' + escapeHtml(prof.username) + '</div>' : '') + '<div class="profile-bio">' + escapeHtml(prof.bio || "") + '</div>' + totalsHTML + '<div class="profile-btns">' + (isMe ? '<button class="btn-edit" onclick="openEditModal()">Edit Profile</button><button class="btn-logout" onclick="logout()">Logout</button><button class="btn-delete-account" onclick="openDeleteAccountModal()">Delete Account</button>' : currentUser ? '<button class="' + (isF ? 'btn-following' : 'btn-follow') + '" onclick="toggleFollow(\'' + userId + '\')">' + (isF ? 'Following' : 'Follow') + '</button>' : '<button class="btn-follow" onclick="loginWithGoogle()">Follow</button>') + shareBtn + '</div>';
       document.getElementById("profileGrid").innerHTML = userPosts.map(p => tileHTML(p, "openFromProfile")).join("") || '<div style="grid-column:1/-1;text-align:center;color:#888;padding:30px">No posts yet</div>';
       profileScreen.scrollTop = 0;
       window.scrollTo({top: 0});
     }
     async function toggleFollow(tid) {if (!currentUser) {loginWithGoogle(); return } if (followingSet.has(tid)) {await supabaseClient.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", tid); followingSet.delete(tid); showToast("Unfollowed")} else {await supabaseClient.from("follows").insert({follower_id: currentUser.id, following_id: tid}); followingSet.add(tid); showToast("Followed")} paintFollowButtons(); if (currentProfileId) openProfile(currentProfileId); else renderFeed(); renderSuggest();}
     async function toggleFollowFromPost(tid) {if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } const was = followingSet.has(tid); const {error} = was ? await supabaseClient.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", tid) : await supabaseClient.from("follows").insert({follower_id: currentUser.id, following_id: tid}); if (error) {showToast("Could not update follow"); return } if (was) followingSet.delete(tid); else followingSet.add(tid); paintFollowButtons(); showToast(was ? "Unfollowed" : "Followed"); renderSuggest()}
-    async function showFollowList(type, uid) {const le = document.getElementById("followList"), g = document.getElementById("profileGrid"); g.style.display = "none"; le.style.display = "block"; let ids = []; if (type === 'followers') {const {data} = await supabaseClient.from("follows").select("follower_id").eq("following_id", uid); ids = (data || []).map(r => r.follower_id)} else {const {data} = await supabaseClient.from("follows").select("following_id").eq("follower_id", uid); ids = (data || []).map(r => r.following_id)} if (!ids.length) {le.innerHTML = '<div style="text-align:center;color:#888;padding:20px">No ' + type + ' yet</div><div style="padding:0 14px"><button class="btn-edit" style="width:100%" onclick="openProfile(\'' + uid + '\')">Back</button></div>'; return } const {data: profs} = await supabaseClient.from("profiles").select("*").in("user_id", ids); (profs || []).forEach(p => {profileCache[p.user_id] = p}); le.innerHTML = '<div style="padding:10px 14px;font-weight:800">' + (type === 'followers' ? 'Followers' : 'Following') + '</div>' + (profs || []).map(p => '<div class="follow-list-item"><img src="' + (p.avatar_url || 'foxra-logo.png') + '" onclick="openProfile(\'' + p.user_id + '\')"><b onclick="openProfile(\'' + p.user_id + '\')">' + escapeHtml(p.display_name) + (p.username ? '<br><span style="color:#888;font-size:12px;font-weight:400">@' + escapeHtml(p.username) + '</span>' : '') + '</b><button onclick="openProfile(\'' + p.user_id + '\')">View</button></div>').join("") + '<div style="padding:10px 14px"><button class="btn-edit" style="width:100%" onclick="openProfile(\'' + uid + '\')">Back</button></div>'}
+    async function showFollowList(type, uid) {const le = document.getElementById("followList"), g = document.getElementById("profileGrid"); g.style.display = "none"; le.style.display = "block"; let ids = []; if (type === 'followers') {const {data} = await supabaseClient.from("follows").select("follower_id").eq("following_id", uid); ids = (data || []).map(r => r.follower_id)} else {const {data} = await supabaseClient.from("follows").select("following_id").eq("follower_id", uid); ids = (data || []).map(r => r.following_id)} if (!ids.length) {le.innerHTML = '<div style="text-align:center;color:#888;padding:20px">No ' + type + ' yet</div><div style="padding:0 14px"><button class="btn-edit" style="width:100%" onclick="openProfile(\'' + uid + '\')">Back</button></div>'; return } const {data: profs} = await supabaseClient.from("profiles").select("*").in("user_id", ids); (profs || []).forEach(p => {profileCache[p.user_id] = p}); le.innerHTML = '<div style="padding:10px 14px;font-weight:800">' + (type === 'followers' ? 'Followers' : 'Following') + '</div>' + (profs || []).map(p => '<div class="follow-list-item"><img src="' + smallAvatar(p.avatar_url || 'foxra-logo.png') + '" onclick="openProfile(\'' + p.user_id + '\')"><b onclick="openProfile(\'' + p.user_id + '\')">' + escapeHtml(p.display_name) + (p.username ? '<br><span style="color:#888;font-size:12px;font-weight:400">@' + escapeHtml(p.username) + '</span>' : '') + '</b><button onclick="openProfile(\'' + p.user_id + '\')">View</button></div>').join("") + '<div style="padding:10px 14px"><button class="btn-edit" style="width:100%" onclick="openProfile(\'' + uid + '\')">Back</button></div>'}
 
     /* ================= EDIT PROFILE + USERNAME ================= */
     let usernameCheckTimer = null, usernameCheckSeq = 0, usernameOk = true;
@@ -2891,7 +2916,7 @@
       pendingAvatarFile = null; pendingAvatarUrl = currentProfileData.avatar_url || "";
       document.getElementById("editName").value = currentProfileData.display_name || "";
       document.getElementById("editBio").value = currentProfileData.bio || "";
-      document.getElementById("editAvatarPreview").src = currentProfileData.avatar_url || "foxra-logo.png";
+      document.getElementById("editAvatarPreview").src = smallAvatar(currentProfileData.avatar_url || "foxra-logo.png");
       document.getElementById("avatarUploadStatus").textContent = "";
       const uInput = document.getElementById("editUsername");
       uInput.value = currentProfileData.username || "";
@@ -2951,7 +2976,7 @@
           setUsernameStatus("@" + newUsername + " is already taken", "bad"); throw new Error("That username is already taken");
         }
         let avatarUrl = pendingAvatarUrl;
-        if (pendingAvatarFile) avatarUrl = (await uploadToCloudinary(await compressImage(pendingAvatarFile))).url;
+        if (pendingAvatarFile) avatarUrl = (await uploadToCloudinary(await compressImage(pendingAvatarFile, 240, 0.4))).url;
         const payload = {user_id: currentUser.id, display_name: name, bio: bio, avatar_url: avatarUrl};
         if (usernameChanged) payload.username = newUsername;   // 14-day rule is also enforced by the DB trigger
         else if (oldUsername) payload.username = oldUsername;
@@ -3060,7 +3085,7 @@
         + act("s-save", "bookmark", "Save")
         + (canModerateContent() ? act("s-delete", "trash", "Delete") : '')
         + '</div>'
-        + '<div class="short-info"><div class="short-user-row"><div class="short-user"><span class="short-avatar">' + (hasAvatar ? '<img src="' + escapeHtml(avatar) + '" alt="">' : icon("person")) + '</span><b>' + escapeHtml(prof.display_name || m.user_name || "MemeBox user") + staffBadgeSmall(m.user_email) + '</b></div>'
+        + '<div class="short-info"><div class="short-user-row"><div class="short-user"><span class="short-avatar">' + (hasAvatar ? '<img src="' + escapeHtml(smallAvatar(avatar)) + '" alt="">' : icon("person")) + '</span><b>' + escapeHtml(prof.display_name || m.user_name || "MemeBox user") + staffBadgeSmall(m.user_email) + '</b></div>'
         + (isMe ? '' : '<button type="button" class="short-follow' + (followingSet.has(m.user_id) ? ' following' : '') + '" data-follow="' + escapeHtml(m.user_id) + '">' + (followingSet.has(m.user_id) ? 'Following' : 'Follow') + '</button>')
         + '</div><div class="short-caption">' + escapeHtml(m.caption || "") + '</div></div>';
       const img = el.querySelector(".short-avatar img");
@@ -3160,7 +3185,7 @@
     function openMenu() {
       if (!currentUser) {loginWithGoogle(); return }
       pauseAllVideos();
-      document.getElementById("menuAvatar").src = myProfile?.avatar_url || userAvatar.src || "foxra-logo.png";
+      document.getElementById("menuAvatar").src = smallAvatar(myProfile?.avatar_url || userAvatar.src || "foxra-logo.png");
       document.getElementById("menuName").textContent = myProfile?.display_name || currentUser.email.split("@")[0];
       document.getElementById("menuHandle").textContent = myProfile?.username ? "@" + myProfile.username : "View profile";
       document.getElementById("menuPanel").classList.add("open");
@@ -3226,7 +3251,7 @@
       root.innerHTML = rows.map(r => {
         const color = {pending: "#f5b301", rejected: "#ef4444", accepted: "#22c55e"}[r.status];
         const label = {pending: "Pending", rejected: "Rejected", accepted: "Accepted"}[r.status];
-        return '<div class="mon-card" data-user="' + escapeHtml(r.user_id) + '"><div style="display:flex;gap:10px;align-items:center"><img class="mon-profile" src="' + escapeHtml(r.avatar_url || "foxra-logo.png") + '" alt="Open profile"><div><b>' + escapeHtml(r.display_name || "") + '</b><br>@' + escapeHtml(r.username || "") + '</div></div>'
+        return '<div class="mon-card" data-user="' + escapeHtml(r.user_id) + '"><div style="display:flex;gap:10px;align-items:center"><img class="mon-profile" src="' + escapeHtml(smallAvatar(r.avatar_url || "foxra-logo.png")) + '" alt="Open profile"><div><b>' + escapeHtml(r.display_name || "") + '</b><br>@' + escapeHtml(r.username || "") + '</div></div>'
           + '<div style="margin-top:8px">Email: ' + escapeHtml(r.email || "") + '<br>Total posts: ' + Number(r.total_posts || 0) + '<br>Followers: ' + Number(r.followers || 0) + ' · Views: ' + Number(r.total_views || 0) + '<br>Requested: ' + escapeHtml(new Date(r.requested_at).toLocaleString()) + '<br>Status: <b style="color:' + color + '">' + label + '</b></div>'
           + (r.status === "pending" ? '<div class="mon-actions"><button class="mon-yes" style="background:#16a34a">Give Monetize</button><button class="mon-no" style="background:#dc2626">Decline</button></div>' : '') + '</div>';
       }).join("") || '<div style="color:#888;padding:12px">No monetization requests.</div>';
@@ -3248,16 +3273,16 @@
     }
 
     /* ================= IMAGE COMPRESSION ================= */
-    async function compressImage(file) {
+    async function compressImage(file, maxWidth = 720, quality = 0.6) {
       if (!file.type.startsWith("image/") || file.type === "image/gif") return file;   // GIFs are skipped so they stay animated
       const src = URL.createObjectURL(file);
       try {
         const img = new Image(); img.src = src; await img.decode();
-        const scale = Math.min(1, 720 / img.naturalWidth);
+        const scale = Math.min(1, maxWidth / img.naturalWidth);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
         const ctx = canvas.getContext("2d");
-        const encode = type => new Promise(res => canvas.toBlob(res, type, 0.6));
+        const encode = type => new Promise(res => canvas.toBlob(res, type, quality));
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         let blob = await encode("image/webp");
         if (!blob || blob.type !== "image/webp") {
