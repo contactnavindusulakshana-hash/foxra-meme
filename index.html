@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MemeBox</title>
   <script>
-    // Clean links (no #): https://memehublk.github.io/feed/post/ID and /feed/profile/@username
+    // Clean links (no #): https://memeboxlk.github.io/feed/post/ID and /feed/profile/@username
     // 404.html stores the requested path, sends the visitor to /feed/, and this restores the clean URL.
     (function () {
       try {
@@ -2322,8 +2322,8 @@
        Profile: https://memehublk.github.io/feed/profile/@username
        Old #post/... and #profile/@... links still open and are upgraded to the clean form. */
     const BASE_PATH = window.MB_BASE_PATH || "/feed/";
-    const POST_BASE = "https://memehublk.github.io/feed/post/";   // + PostID
-    const PROFILE_BASE = "https://memehublk.github.io/feed/profile/@";   // + username
+    const POST_BASE = "https://memeboxlk.github.io/feed/post/";   // + PostID
+    const PROFILE_BASE = "https://memeboxlk.github.io/feed/profile/@";   // + username
     const USERNAME_COOLDOWN_DAYS = 14;
     const USERNAME_MIN = 3, USERNAME_MAX = 20;
     const RESERVED_USERNAMES = ["admin", "administrator", "moderator", "mod", "team", "staff", "support", "help", "official", "memebox", "memehub", "memehublk", "meme_hub", "foxra", "foxrastudio", "root", "system", "null", "undefined", "api", "post", "posts", "feed", "login", "logout", "profile", "settings"];
@@ -2478,7 +2478,7 @@
     const fileInput = document.getElementById("fileInput"), feedEl = document.getElementById("feed"), homeScreen = document.getElementById("homeScreen"), welcomeScreen = document.getElementById("welcomeScreen"), loginBtn = document.getElementById("loginBtn"), userAvatar = document.getElementById("userAvatar"), savedBtn = document.getElementById("savedBtn"), profileScreen = document.getElementById("profileScreen");
     const GOOGLE_SVG = '<svg viewBox="0 0 48 48" width="16" height="16"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/></svg>';
     function showToast(m) {const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2500)}
-    async function loginWithGoogle() {const r = "https://memehublk.github.io/feed/"; const {error} = await supabaseClient.auth.signInWithOAuth({provider: 'google', options: {redirectTo: r}}); if (error) alert(error.message)}
+    async function loginWithGoogle() {const r = "https://memeboxlk.github.io/feed/"; const {error} = await supabaseClient.auth.signInWithOAuth({provider: 'google', options: {redirectTo: r}}); if (error) alert(error.message)}
     async function logout() {await supabaseClient.auth.signOut(); currentUser = null; myProfile = null; followingSet.clear(); viewedIds.clear(); updateLoginUI(); goHome(); loadMemes(); showToast("Logged out")}
     async function checkUser() {const {data} = await supabaseClient.auth.getUser(); currentUser = data.user || null; if (currentUser) {await ensureProfile(); await loadFollowing(); await loadInterest(); await loadNotifs()} updateLoginUI()}
 
