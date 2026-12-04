@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MemeBox</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // GitHub Pages has no real folder for /feed/post/ID, so it serves this page.
+    // Remember the clean link, open the app, and index.html restores the link in the address bar.
+    (function () {
+      var p = location.pathname;
+      if (p.indexOf('/feed/post/') === 0 || p.indexOf('/feed/profile/') === 0) {
+        try {sessionStorage.setItem('mb_redirect', p + location.search + location.hash)} catch (e) { }
+      }
+      location.replace('/feed/');
+    })();
+  </script>
+</head>
+<body style="background:#000;color:#fff;font-family:sans-serif;text-align:center;padding-top:30vh">Loading MemeBox...</body>
+</html>
