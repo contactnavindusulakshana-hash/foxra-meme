@@ -12,7 +12,6 @@
   body { margin:0; background:#000; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.5 }
   header { position:sticky; top:0; z-index:5; height:60px; display:flex; align-items:center; gap:12px; padding:0 16px; background:#000; border-bottom:1px solid #262626 }
   header .logo { width:38px; height:38px; object-fit:contain }
-  header .title { height:30px; max-width:60vw; object-fit:contain }
   main { max-width:560px; margin:0 auto; padding:20px 16px 48px }
   h1 { font-size:20px; margin:0 0 8px }
   ol { padding-left:20px; margin:0 }
@@ -45,7 +44,6 @@
 <body>
 <header>
   <a href="/feed/"><img class="logo" src="/feed/foxra-logo.png" alt="MemeBox home"></a>
-  <img class="title" src="/feed/TitleIcon.png" alt="MemeBox" onerror="this.onerror=null;this.src='/feed/TiteleIcon.png'">
 </header>
 <main>
   <section class="box">
@@ -87,8 +85,8 @@
 
       <fieldset>
         <legend>Ad Type *</legend>
-        <label class="choice"><input type="radio" name="adType" value="banner" required><span><b>Banner Ad - Rs. 1000 / 7 Days</b><br>Home Feed, after every 2 posts. Image only.</span></label>
-        <label class="choice"><input type="radio" name="adType" value="post"><span><b>Post Ad - Rs. 2000 / 7 Days</b><br>Scroll Feed, after every 3 posts. Image or video.</span></label>
+        <label class="choice"><input type="radio" name="adType" value="banner" required><span><b>Banner Ad - Rs. 1000 / 7 Days</b><br>Home Feed, after every 2 posts. Image only. Size: 1080 x 300 (18:5).</span></label>
+        <label class="choice"><input type="radio" name="adType" value="post"><span><b>Post Ad - Rs. 2000 / 7 Days</b><br>Scroll Feed, after every 3 posts. Image or video. Square 1:1.</span></label>
       </fieldset>
 
       <label for="budget">Budget</label>
@@ -101,7 +99,7 @@
       <div class="hint">7 days. If we approve after your start date, the 7 days begin at approval.</div>
 
       <label for="location">Target Location *</label>
-      <select id="location" required><option value="">Choose</option><option>Beruwala</option><option>Colombo</option><option>All Sri Lanka</option><option>Other</option></select>
+      <select id="location" required><option>Sri Lanka</option></select>
       <div class="row">
         <div><label for="age">Target Age *</label><select id="age" required><option value="">Choose</option><option>13-17</option><option>18-24</option><option>25-34</option><option>35+</option><option>All</option></select></div>
         <div><label for="gender">Target Gender *</label><select id="gender" required><option value="">Choose</option><option>Male</option><option>Female</option><option>All</option></select></div>
@@ -110,7 +108,7 @@
 
       <label for="media">Upload Image OR Video *</label>
       <input type="file" id="media" accept="image/*,video/*" required>
-      <div class="hint">Video: maximum 30 seconds and 10 MB.</div>
+      <div class="hint">Banner: image exactly 1080 x 300. Post Ad: square 1:1 (example 1080 x 1080). Video: maximum 30 seconds and 10 MB.</div>
       <div id="preview"></div>
 
       <label for="headline">Headline *</label>
@@ -130,7 +128,7 @@
       <input type="file" id="slip" accept="image/jpeg,image/png,image/webp" required>
       <div class="hint">Photo of your bank transfer slip, up to 5 MB. Only MemeBox admins can see it.</div>
 
-      <label class="choice"><input type="checkbox" id="terms" required><span>I Agree To <a href="/feed/terms" target="_blank" rel="noopener">Terms</a> &amp; <a href="/feed/privacy" target="_blank" rel="noopener">Privacy Policy</a> *</span></label>
+      <label class="choice"><input type="checkbox" id="terms" required><span>I Agree To <a href="/feed/AdvertiserTerms.html" target="_blank" rel="noopener">Advertiser Terms</a> &amp; <a href="/feed/privacy" target="_blank" rel="noopener">Privacy Policy</a> *</span></label>
 
       <button type="submit" id="submitBtn" style="margin-top:12px">Submit Ad</button>
     </fieldset>
@@ -171,14 +169,25 @@
   }));
   ["headline", "description"].forEach(id => $(id).addEventListener("input", () => {$(id + "Count").textContent = $(id).value.length + " / " + $(id).maxLength}));
 
-  function videoSeconds(file) {
+  function videoInfo(file) {
     return new Promise((resolve, reject) => {
       const v = document.createElement("video"), url = URL.createObjectURL(file);
       v.preload = "metadata";
-      v.onloadedmetadata = () => {URL.revokeObjectURL(url); resolve(v.duration)};
+      v.onloadedmetadata = () => {URL.revokeObjectURL(url); resolve({seconds: v.duration, width: v.videoWidth, height: v.videoHeight})};
       v.onerror = () => {URL.revokeObjectURL(url); reject(new Error("Could not read this video. Use an MP4."))};
       v.src = url;
     });
+  }
+  async function imageSize(file) {
+    const url = URL.createObjectURL(file);
+    try {const img = new Image(); img.src = url; await img.decode(); return {width: img.naturalWidth, height: img.naturalHeight}}
+    catch (e) {throw new Error("Could not read this image. Use a JPG or PNG.")}
+    finally {URL.revokeObjectURL(url)}
+  }
+  function sizeProblem(type, {width, height}) {
+    if (type === "banner" && (width !== 1080 || height !== 300)) return "Rejected: Banner Ad must be 1080 x 300 (18:5). Your image is " + width + " x " + height + ".";
+    if (type === "post" && (!width || width !== height)) return "Rejected: Post Ad must be square 1:1. Your file is " + width + " x " + height + ".";
+    return "";
   }
   async function checkMedia() {
     const run = ++mediaCheck, file = $("media").files[0];
@@ -189,9 +198,12 @@
     if (!isVideo && !file.type.startsWith("image/")) problem = "Choose an image or a video.";
     else if (isVideo && adType() === "banner") problem = "Banner Ads are image only. Choose Post Ad for video.";
     else if (isVideo && file.size > 10 * 1024 * 1024) problem = "Video must be 10 MB or smaller.";
-    else if (isVideo) {
-      try {const s = await videoSeconds(file); if (!(s <= 30.5)) problem = "Video must be 30 seconds or shorter."}
-      catch (e) {problem = e.message}
+    else {
+      try {
+        const info = isVideo ? await videoInfo(file) : await imageSize(file);
+        if (isVideo && !(info.seconds <= 30.5)) problem = "Video must be 30 seconds or shorter.";
+        else problem = sizeProblem(adType(), info);
+      } catch (e) {problem = e.message}
     }
     if (run !== mediaCheck) return;
     if (problem) {$("media").value = ""; say(problem); return }
@@ -232,7 +244,7 @@
     const phone = $("whatsapp").value.replace(/[\s()-]/g, "");
     if (!/^\+?\d{9,15}$/.test(phone)) {say("Enter a valid WhatsApp number."); return }
     if (!/^https:\/\/[^\s]+\.[^\s]+$/i.test($("link").value.trim())) {say("Final Link must start with https://"); return }
-    if (!mediaOk) {say("Upload your image or video."); return }
+    if (!mediaOk) {if (!$("media").files[0]) say("Upload your image or video."); return }
     const slip = $("slip").files[0];
     if (!slip || !slip.type.startsWith("image/")) {say("Upload a photo of your payment slip."); return }
     if (["business", "name", "headline", "description"].some(id => !$(id).value.trim())) {say("Fill all required fields."); return }
