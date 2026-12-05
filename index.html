@@ -2011,7 +2011,7 @@
     body.light .post .ambient { opacity:.28 }
     .short .ambient { z-index:0; opacity:.65 }
     .short-media { position:relative; z-index:1 }
-    #creatorPanel { z-index:345 }
+    #creatorPanel, #myAdsPanel { z-index:345 }
     #adminTargets label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px }
     #adminTargets input { width:100%; height:40px; padding:0 12px; border-radius:10px; border:1px solid #333; background:#262626; color:#fff }
     body.light #adminTargets input { background:#e8e8e8; border-color:#ccc; color:#111 }
@@ -2022,7 +2022,7 @@
     .ad-label { display:inline-block; font-size:11px; font-weight:800; border:1px solid currentColor; border-radius:6px; padding:2px 7px }
     .ad-card { margin:12px 12px 14px; border:1px solid #333; border-radius:14px; overflow:hidden; background:#000; color:#fff }
     .ad-card .ad-top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; font-size:13px; font-weight:700 }
-    .ad-card img { width:100%; max-height:220px; object-fit:contain; display:block }
+    .ad-card img { width:100%; height:auto; aspect-ratio:18/5; object-fit:contain; display:block }
     .ad-copy { padding:10px; font-size:13px; overflow-wrap:anywhere }
     .ad-copy b { display:block; font-size:15px }
     .ad-cta { display:block; text-align:center; background:#fff; color:#000; text-decoration:none; font-weight:800; border-radius:10px; padding:11px; margin-top:10px; text-shadow:none }
@@ -2200,7 +2200,15 @@
         <span class="grow">Dark mode</span><span class="switch"></span></button>
       <button class="menu-item" onclick="openEarn()"><span class="grow">Earn with MemeBox</span></button>
       <button class="menu-item" onclick="location.href='/feed/ads'"><span class="grow">Advertise</span></button>
+      <button class="menu-item" id="myAdsMenuBtn" onclick="openMyAds()" style="display:none"><span class="grow">Your Ads</span></button>
       <button class="menu-item" id="creatorMenuBtn" onclick="openCreator()" style="display:none"><span class="grow">Official Creator</span></button>
+    </div>
+  </div>
+
+  <div id="myAdsPanel" class="full-panel">
+    <div class="panel-inner">
+      <div class="panel-head"><span>Your Ads</span><button class="icon-btn" aria-label="Close" onclick="closeMyAds()"></button></div>
+      <div id="myAdsBody"></div>
     </div>
   </div>
 
@@ -2594,7 +2602,7 @@
       purgeNotifs(notifList.map(n => n.id));   // they have been seen: remove them
     }
     async function markAllRead() {if (!currentUser) return; await purgeNotifs(notifList.map(n => n.id)); document.getElementById("notifList").innerHTML = '<div style="text-align:center;color:#888;padding:20px">No notifications yet</div>'}
-    async function openNotif(id, memeId, fromId, type) {document.getElementById("notifPanel").style.display = "none"; document.body.style.overflow = ""; if (type === "monetize_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("monetize")} else if (type === "verify_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("ocp")} else if (type === "ad_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("ads")} else if (memeId && memeId !== 'null' && memeId !== '') openDetail(memeId); else if (fromId) openProfile(fromId)}
+    async function openNotif(id, memeId, fromId, type) {document.getElementById("notifPanel").style.display = "none"; document.body.style.overflow = ""; if (type === "monetize_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("monetize")} else if (type === "verify_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("ocp")} else if ((type === "ad_request" || type === "ad_remove") && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("ads")} else if (memeId && memeId !== 'null' && memeId !== '') openDetail(memeId); else if (fromId) openProfile(fromId)}
     async function sendNotifToFollowers(meme) {if (!currentUser) return; const {data: followers} = await supabaseClient.from("follows").select("follower_id").eq("following_id", currentUser.id); if (!followers || !followers.length) return; const {data: prof} = await supabaseClient.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle(); for (let f of followers) {await supabaseClient.from("notifications").insert({user_id: f.follower_id, from_user_id: currentUser.id, from_name: prof?.display_name || currentUser.email.split("@")[0], from_avatar: prof?.avatar_url || "foxra-logo.png", type: "new_post", message: "posted a new " + (meme.category || 'Meme') + " post", meme_id: meme.id})} }
     // Someone followed you: send an automatic notification with their name and avatar
     async function sendFollowNotif(targetId) {
@@ -3055,7 +3063,7 @@
     }
     function closeDeleteModal() {document.getElementById("deleteModal").classList.remove("open"); deleteMemeId = null}
     async function confirmDeleteWithReason() {const id = deleteMemeId; const reason = document.getElementById("deleteReason").value; const m = memes.find(x => x.id === id); if (!m) return; if (!canModerateContent()) {showToast("Moderator or Team access required"); closeDeleteModal(); return } const error = await deletePostEverywhere(id); closeDeleteModal(); if (error) {alert(error.message); return } if (m.user_id !== currentUser.id) await sendDeleteNotif(m.user_id, reason); showToast("Deleted - user notified"); memes = memes.filter(x => x.id !== id); removeShort(id); await loadMemes(); if (currentProfileId && !isShortsOpen()) openProfile(currentProfileId)}
-    function goHome() {pauseAllVideos(); closeMenu(); closeEarn(); closeCreator(); document.getElementById("searchResults").style.display = "none"; replaceRoute(""); if (isShortsOpen()) {shortsBase = null; closeShortsUI()} profileScreen.classList.remove("overlay"); currentMemeId = null; currentProfileId = null; renderFeed(); window.scrollTo({top: 0})}
+    function goHome() {pauseAllVideos(); closeMenu(); closeEarn(); closeCreator(); closeMyAds(); document.getElementById("searchResults").style.display = "none"; replaceRoute(""); if (isShortsOpen()) {shortsBase = null; closeShortsUI()} profileScreen.classList.remove("overlay"); currentMemeId = null; currentProfileId = null; renderFeed(); window.scrollTo({top: 0})}
     async function openProfile(userId, opts) {
       pauseAllVideos();
       closeMenu();
@@ -3198,7 +3206,7 @@
     function setRoute(path) {const url = BASE_PATH + path; if (location.pathname === url && !location.hash) return; try {history.pushState({mb: 1}, "", url)} catch (e) { } }
     function replaceRoute(path) {try {history.replaceState(history.state, "", BASE_PATH + (path || ""))} catch (e) { } }
     function syncToUrl() {
-      closeMenu(); closeEarn(); closeCreator(); closeCommentsPanel();
+      closeMenu(); closeEarn(); closeCreator(); closeMyAds(); closeCommentsPanel();
       const u = readProfileUsernameFromUrl();
       if (u) {openProfileByUsername(u, {noRoute: true}); return }
       const id = readPostIdFromUrl();
@@ -3314,6 +3322,7 @@
         document.getElementById("shortMute").style.display = el.querySelector("video") ? "flex" : "none";
         if (!profileScreen.classList.contains("overlay")) playShort(el);
         visibleAd = el;
+        if (!profileScreen.classList.contains("overlay")) countAdView(el.dataset.ad);
         return;
       }
       visibleAd = null;
@@ -3385,7 +3394,7 @@
       document.getElementById("menuName").textContent = myProfile?.display_name || currentUser.email.split("@")[0];
       document.getElementById("menuHandle").textContent = myProfile?.username ? "@" + myProfile.username : "View profile";
       document.getElementById("menuPanel").classList.add("open");
-      showCreatorButton(); loadMemberRoles().then(showCreatorButton);
+      showCreatorButton(); loadMemberRoles().then(showCreatorButton); showMyAdsButton();
       document.body.style.overflow = "hidden";
     }
     function closeMenu() {if (!document.getElementById("menuPanel").classList.contains("open")) return; document.getElementById("menuPanel").classList.remove("open"); document.body.style.overflow = ""}
@@ -3603,14 +3612,23 @@
       return '<div class="ad-copy"><b>' + escapeHtml(a.headline) + '</b>' + escapeHtml(a.description)
         + '<a class="ad-cta" href="' + adLink(a) + '" target="_blank" rel="noopener noreferrer sponsored">' + escapeHtml(a.button_text) + '</a></div>';
     }
+    // One view per ad each time the site is opened
+    const viewedAds = new Set();
+    function countAdView(id) {
+      if (!id || viewedAds.has(id)) return;
+      viewedAds.add(id);
+      supabaseClient.rpc("count_ad_view", {ad_id: id}).then(({error}) => {if (error) viewedAds.delete(id)});
+    }
+    const bannerObserver = new IntersectionObserver(entries => entries.forEach(en => {if (en.isIntersecting && en.intersectionRatio >= 0.5) countAdView(en.target.dataset.ad)}), {threshold: 0.5});
     function createBanner(a) {
-      const el = document.createElement("div"); el.className = "ad-card";
+      const el = document.createElement("div"); el.className = "ad-card"; el.dataset.ad = a.id;
       el.innerHTML = '<div class="ad-top"><span>' + escapeHtml(a.business_name) + '</span><span class="ad-label">Sponsored / Ad</span></div>'
         + '<a href="' + adLink(a) + '" target="_blank" rel="noopener noreferrer sponsored"><img src="' + escapeHtml(a.media_url) + '" loading="lazy" alt="' + escapeHtml(a.headline) + '"></a>' + adCopy(a);
+      bannerObserver.observe(el);
       return el;
     }
     function createAdShort(a) {
-      const el = document.createElement("section"); el.className = "short short-ad";
+      const el = document.createElement("section"); el.className = "short short-ad"; el.dataset.ad = a.id;
       const url = escapeHtml(a.media_url);
       el.innerHTML = (a.media_type === "video" ? '<video class="short-media" src="' + url + '" loop playsinline webkit-playsinline preload="metadata"></video>' : '<img class="short-media" src="' + url + '" loading="lazy" alt="Advertisement">')
         + '<span class="ad-label">Sponsored / Ad</span><div class="short-info"><div style="font-weight:800;margin-bottom:4px">' + escapeHtml(a.business_name) + '</div>' + adCopy(a) + '</div>';
@@ -3618,6 +3636,54 @@
       if (video) video.onclick = () => {if (video.paused) video.play().catch(() => { }); else video.pause()};
       addAmbient(el, el.querySelector(".short-media"));
       return el;
+    }
+
+    /* ---------- Your Ads (the advertiser) ---------- */
+    let myAds = [];
+    async function loadMyAds() {
+      const {data, error} = await supabaseClient.rpc("my_ads");
+      if (error) throw error;
+      myAds = data || [];
+    }
+    async function showMyAdsButton() {
+      const btn = document.getElementById("myAdsMenuBtn");
+      btn.style.display = "none";
+      try {await loadMyAds(); if (myAds.length) btn.style.display = ""} catch (e) {console.warn("Could not load your ads:", e.message)}
+    }
+    function openMyAds() {document.getElementById("myAdsPanel").classList.add("open"); document.body.style.overflow = "hidden"; renderMyAds()}
+    function closeMyAds() {const p = document.getElementById("myAdsPanel"); if (!p.classList.contains("open")) return; p.classList.remove("open"); if (!document.getElementById("menuPanel").classList.contains("open")) document.body.style.overflow = ""}
+    function adTimeText(a) {
+      const day = 864e5, now = Date.now();
+      if (a.status === "PENDING") return "Waiting for review. 7 days start after approval.";
+      if (a.status === "REJECTED") return "Rejected";
+      if (a.status === "REMOVED") return "Removed";
+      if (a.status === "EXPIRED" || new Date(a.ends_at) <= now) return "Finished. 0 days remaining.";
+      if (new Date(a.starts_at) > now) return "Starts on " + new Date(a.starts_at).toLocaleDateString() + ". 7 days remaining.";
+      const left = Math.ceil((new Date(a.ends_at) - now) / day);
+      return left + (left === 1 ? " day remaining" : " days remaining");
+    }
+    async function renderMyAds() {
+      const body = document.getElementById("myAdsBody");
+      body.innerHTML = '<p>Loading...</p>';
+      try {await loadMyAds()} catch (e) {body.innerHTML = '<p style="color:#ef4444">Could not load your ads: ' + escapeHtml(e.message) + '</p>'; return }
+      body.innerHTML = myAds.map(a => {
+        const open = a.status === "PENDING" || (a.status === "ACTIVE" && new Date(a.ends_at) > new Date());
+        let action = "";
+        if (open && a.removal_requested_at) action = '<div style="margin-top:8px;font-weight:700">Remove request sent. Waiting for admin.</div>';
+        else if (open) action = (a.removal_declined ? '<div style="margin-top:8px">Admin did not remove this ad.</div>' : '') + '<button class="earn-btn" style="margin-top:10px;background:#fff;color:#000;border:1px solid #888" data-remove="' + escapeHtml(a.id) + '">Request to remove</button>';
+        return '<div class="mon-card"><b style="font-size:15px">' + escapeHtml(a.headline) + '</b><div>' + escapeHtml(a.business_name) + ' · ' + (a.ad_type === "banner" ? "Banner Ad" : "Post Ad") + ' · Rs. ' + Number(a.price) + '</div>'
+          + (a.media_type === "video" ? '<video class="ad-admin-media" src="' + escapeHtml(a.media_url) + '" controls preload="metadata"></video>' : '<img class="ad-admin-media" style="width:100%;height:auto;border-radius:8px;cursor:default" src="' + escapeHtml(a.media_url) + '" alt="Your ad">')
+          + '<div>Status: <b>' + escapeHtml(a.status) + '</b></div><div>' + escapeHtml(adTimeText(a)) + '</div><div>Views: <b>' + Number(a.views || 0) + '</b></div>' + action + '</div>';
+      }).join("") || '<p>You have no ads.</p>';
+      body.querySelectorAll("button[data-remove]").forEach(b => b.onclick = () => requestAdRemoval(b.dataset.remove, b));
+    }
+    async function requestAdRemoval(id, btn) {
+      if (!confirm("Ask admin to remove this ad?")) return;
+      btn.disabled = true;
+      const {error} = await supabaseClient.rpc("request_ad_removal", {ad_id: id});
+      if (error) {alert("Could not send: " + error.message); btn.disabled = false; return }
+      showToast("Request sent to admin");
+      renderMyAds();
     }
 
     /* ---------- Admin: Ads tab (owner + Team only) ---------- */
@@ -3634,32 +3700,33 @@
       await Promise.all(adRequests.map(async a => {const r = await supabaseClient.storage.from("ad-slips").createSignedUrl(a.slip_path, 3600); a.slip_url = r.data?.signedUrl || ""}));
       if (adminTab === "ads") renderAdRequests();
     }
+    function adOrder(a) {return a.removal_requested_at ? 0 : a.status === "PENDING" ? 1 : 2}
     function renderAdRequests() {
       const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
       const rows = adRequests.filter(a => !q || [a.business_name, a.contact_name, a.email, a.whatsapp, a.status, a.headline].join(" ").toLowerCase().includes(q))
-        .sort((a, b) => (a.status === "PENDING" ? 0 : 1) - (b.status === "PENDING" ? 0 : 1));
+        .sort((a, b) => adOrder(a) - adOrder(b));
       document.getElementById("adminStats").textContent = "Showing: " + rows.length + " / " + adRequests.length + " ads";
       const root = document.getElementById("adminAds");
       const when = t => t ? new Date(t).toLocaleString() : "-";
       root.innerHTML = rows.map(a => {
         let wa = String(a.whatsapp).replace(/\D/g, ""); if (wa.startsWith("0")) wa = "94" + wa.slice(1);
-        const info = [["Name", a.contact_name], ["Goal", a.goal], ["Ad type", (a.ad_type === "banner" ? "Banner" : "Post Ad") + " - Rs. " + a.price], ["Requested dates", a.start_date + " to " + a.end_date], ["Target", a.target_location + ", " + a.target_age + ", " + a.target_gender], ["Headline", a.headline], ["Description", a.description], ["Button", a.button_text], ["Link", a.final_link], ["Submitted", when(a.created_at)]];
+        const info = [["Name", a.contact_name], ["Goal", a.goal], ["Ad type", (a.ad_type === "banner" ? "Banner" : "Post Ad") + " - Rs. " + a.price], ["Requested dates", a.start_date + " to " + a.end_date], ["Target", a.target_location + ", " + a.target_age + ", " + a.target_gender], ["Headline", a.headline], ["Description", a.description], ["Button", a.button_text], ["Link", a.final_link], ["Submitted", when(a.created_at)], ["Views", Number(a.views || 0)]];
         if (a.starts_at) info.push(["Live", when(a.starts_at) + " to " + when(a.ends_at)]);
         return '<div class="mon-card" data-id="' + escapeHtml(a.id) + '"><b style="font-size:15px">' + escapeHtml(a.business_name) + '</b> · <b>' + escapeHtml(a.status) + '</b>'
           + '<div class="mon-email">Email: <a href="mailto:' + escapeHtml(a.email) + '">' + escapeHtml(a.email) + '</a><br>WhatsApp: <a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + escapeHtml(a.whatsapp) + '</a></div>'
           + info.map(([k, v]) => k + ": " + escapeHtml(v)).join("<br>")
           + (a.media_type === "video" ? '<video class="ad-admin-media" src="' + escapeHtml(a.media_url) + '" controls preload="metadata"></video>' : '<img class="ad-admin-media" style="width:100%;height:auto;border-radius:8px" src="' + escapeHtml(a.media_url) + '" alt="Ad">')
           + '<div><b>Payment slip</b></div>' + (a.slip_url ? '<a href="' + escapeHtml(a.slip_url) + '" target="_blank" rel="noopener"><img class="ad-admin-media" style="width:100%;height:auto;border-radius:8px" src="' + escapeHtml(a.slip_url) + '" alt="Payment slip"></a>' : '<div>Slip could not be loaded</div>')
-          + (a.status === "PENDING" ? '<div class="mon-actions"><button data-action="approve" style="background:#16a34a">Approve</button><button data-action="reject" style="background:#dc2626">Reject</button></div>' : a.status === "ACTIVE" ? '<div class="mon-actions"><button data-action="stop" style="background:#dc2626">Stop ad</button></div>' : '') + '</div>';
+          + (a.removal_requested_at ? '<div style="margin-top:8px;font-weight:800">User asks to remove this ad</div><div class="mon-actions"><button data-action="remove" style="background:#dc2626">Remove ad</button><button data-action="keep" style="background:#444">Keep ad</button></div>' : a.status === "PENDING" ? '<div class="mon-actions"><button data-action="approve" style="background:#16a34a">Approve</button><button data-action="reject" style="background:#dc2626">Reject</button></div>' : a.status === "ACTIVE" ? '<div class="mon-actions"><button data-action="stop" style="background:#dc2626">Stop ad</button></div>' : '') + '</div>';
       }).join("") || '<div style="color:#888;padding:12px">No ad requests.</div>';
       root.querySelectorAll("button[data-action]").forEach(b => b.onclick = () => reviewAd(b.closest(".mon-card").dataset.id, b.dataset.action));
     }
     async function reviewAd(id, action) {
       if (!isAdmin()) {showToast("Team access only"); return }
-      if (!confirm({approve: "Approve this ad? Check the payment slip and your bank account first.", reject: "Reject this ad?", stop: "Stop this ad now?"}[action])) return;
+      if (!confirm({approve: "Approve this ad? Check the payment slip and your bank account first.", reject: "Reject this ad?", stop: "Stop this ad now?", remove: "Remove this ad? Handle any refund yourself.", keep: "Keep this ad and decline the request?"}[action])) return;
       const {error} = await supabaseClient.rpc("review_ad", {ad_id: id, action});
       if (error) {alert("Could not save: " + error.message); return }
-      showToast({approve: "Ad approved", reject: "Ad rejected", stop: "Ad stopped"}[action]);
+      showToast({approve: "Ad approved", reject: "Ad rejected", stop: "Ad stopped", remove: "Ad removed", keep: "Ad kept"}[action]);
       await loadAds(); renderFeed(); loadAdRequests();
     }
 
