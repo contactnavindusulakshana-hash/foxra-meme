@@ -2017,6 +2017,21 @@
     body.light #adminTargets input { background:#e8e8e8; border-color:#ccc; color:#111 }
     .mon-email { margin:10px 0; padding:10px; border:1px solid #f5b301; border-radius:10px; font-size:14px; font-weight:800 }
     .mon-email a { color:inherit }
+
+    /* Paid ads */
+    .ad-label { display:inline-block; font-size:11px; font-weight:800; border:1px solid currentColor; border-radius:6px; padding:2px 7px }
+    .ad-card { margin:12px 12px 14px; border:1px solid #333; border-radius:14px; overflow:hidden; background:#000; color:#fff }
+    .ad-card .ad-top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; font-size:13px; font-weight:700 }
+    .ad-card img { width:100%; max-height:220px; object-fit:contain; display:block }
+    .ad-copy { padding:10px; font-size:13px; overflow-wrap:anywhere }
+    .ad-copy b { display:block; font-size:15px }
+    .ad-cta { display:block; text-align:center; background:#fff; color:#000; text-decoration:none; font-weight:800; border-radius:10px; padding:11px; margin-top:10px; text-shadow:none }
+    .short-ad .ad-label { position:absolute; left:14px; top:calc(14px + env(safe-area-inset-top)); z-index:3; background:#000; color:#fff }
+    .short-ad .short-info { right:0 }
+    .short-ad .ad-copy { padding:0 }
+    .feed-links { text-align:center; font-size:13px; padding:0 12px 16px; color:var(--muted) }
+    .feed-links a { color:inherit; margin:0 8px }
+    .ad-admin-media { width:100%; max-height:260px; object-fit:contain; background:#000; border-radius:8px; margin:8px 0 }
   </style>
 </head>
 
@@ -2100,7 +2115,9 @@
           onclick="showAdminTab('monetize')" id="tabMonetize"
           style="flex:1;background:#262626;color:#fff;border:0;padding:9px;border-radius:10px;font-weight:700">Monetize</button><button
           onclick="showAdminTab('ocp')" id="tabOcp"
-          style="flex:1;background:#262626;color:#fff;border:0;padding:9px;border-radius:10px;font-weight:700">OCP</button>
+          style="flex:1;background:#262626;color:#fff;border:0;padding:9px;border-radius:10px;font-weight:700">OCP</button><button
+          onclick="showAdminTab('ads')" id="tabAds"
+          style="flex:1;background:#262626;color:#fff;border:0;padding:9px;border-radius:10px;font-weight:700">Ads</button>
       </div>
       <div id="adminStats" style="color:#aaa;font-size:13px;margin:10px 0"></div>
       <section id="adminUploadSettings"
@@ -2127,6 +2144,7 @@
       </section>
       <div id="adminMonetize" style="display:none"></div>
       <div id="adminOcp" style="display:none"></div>
+      <div id="adminAds" style="display:none"></div>
       <section id="adminRoles"
         style="display:none;margin-top:12px;padding:13px;background:#111;border:1px solid #333;border-radius:12px">
         <div style="font-weight:800;margin-bottom:6px">Manage member roles</div>
@@ -2181,6 +2199,7 @@
       <button class="menu-item" id="darkToggle" role="switch" aria-checked="true" onclick="toggleDarkMode()">
         <span class="grow">Dark mode</span><span class="switch"></span></button>
       <button class="menu-item" onclick="openEarn()"><span class="grow">Earn with MemeBox</span></button>
+      <button class="menu-item" onclick="location.href='/feed/terms'"><span class="grow">Advertise</span></button>
       <button class="menu-item" id="creatorMenuBtn" onclick="openCreator()" style="display:none"><span class="grow">Official Creator</span></button>
     </div>
   </div>
@@ -2214,6 +2233,7 @@
       </svg> New posts - Tap to refresh</div>
     <div id="suggestBox"></div>
     <div id="feed"></div>
+    <div class="feed-links"><a href="/feed/terms">Advertise</a><a href="/feed/terms">Terms</a><a href="/feed/privacy">Privacy</a></div>
     <button class="refresh-btn" onclick="loadMemes();window.scrollTo({top:0,behavior:'smooth'})"><svg
         viewBox="0 0 24 24">
         <path
@@ -2574,7 +2594,7 @@
       purgeNotifs(notifList.map(n => n.id));   // they have been seen: remove them
     }
     async function markAllRead() {if (!currentUser) return; await purgeNotifs(notifList.map(n => n.id)); document.getElementById("notifList").innerHTML = '<div style="text-align:center;color:#888;padding:20px">No notifications yet</div>'}
-    async function openNotif(id, memeId, fromId, type) {document.getElementById("notifPanel").style.display = "none"; document.body.style.overflow = ""; if (type === "monetize_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("monetize")} else if (type === "verify_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("ocp")} else if (memeId && memeId !== 'null' && memeId !== '') openDetail(memeId); else if (fromId) openProfile(fromId)}
+    async function openNotif(id, memeId, fromId, type) {document.getElementById("notifPanel").style.display = "none"; document.body.style.overflow = ""; if (type === "monetize_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("monetize")} else if (type === "verify_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("ocp")} else if (type === "ad_request" && isAdmin()) {if (document.getElementById("adminPanel").style.display !== "block") toggleAdminPanel(); showAdminTab("ads")} else if (memeId && memeId !== 'null' && memeId !== '') openDetail(memeId); else if (fromId) openProfile(fromId)}
     async function sendNotifToFollowers(meme) {if (!currentUser) return; const {data: followers} = await supabaseClient.from("follows").select("follower_id").eq("following_id", currentUser.id); if (!followers || !followers.length) return; const {data: prof} = await supabaseClient.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle(); for (let f of followers) {await supabaseClient.from("notifications").insert({user_id: f.follower_id, from_user_id: currentUser.id, from_name: prof?.display_name || currentUser.email.split("@")[0], from_avatar: prof?.avatar_url || "foxra-logo.png", type: "new_post", message: "posted a new " + (meme.category || 'Meme') + " post", meme_id: meme.id})} }
     // Someone followed you: send an automatic notification with their name and avatar
     async function sendFollowNotif(targetId) {
@@ -2617,13 +2637,13 @@
 
     function getAdminFiltered() {const q = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase(); if (!q) return memes; return memes.filter(m => {const hay = ((m.caption || "") + " " + (m.user_name || "") + " " + (m.category || "") + " " + (m.user_email || "") + " " + ((profileCache[m.user_id] || {}).username || "")).toLowerCase(); const tags = (m.caption || "").match(/#\w+/g) || []; const tagHay = tags.join(" ").toLowerCase(); return hay.includes(q) || tagHay.includes(q) || ("#" + q).includes(q) || q.split(" ").every(w => hay.includes(w))})}
     function renderAdminList() {const list = getAdminFiltered(); document.getElementById("adminStats").innerHTML = 'Showing: <b style="color:#fff">' + list.length + '</b> / ' + memes.length + ' posts | Likes: <b style="color:#fff">' + memes.reduce((a, m) => a + (m.likes_count || 0), 0) + '</b>'; document.getElementById("adminList").innerHTML = list.slice(0, 100).map(m => '<div class="admin-item"><div class="admin-thumb">' + (isVideoPost(m) ? '<video src="' + escapeHtml(m.image_url) + '#t=0.1" muted preload="metadata"></video>' : '<img src="' + escapeHtml(m.image_url) + '">') + '</div><div class="admin-info"><b>' + escapeHtml(m.user_name || "user") + staffBadgeSmall(m.user_email || (currentUser && m.user_id === currentUser.id ? currentUser.email : '')) + '</b>' + (handleHTML(m.user_id) ? ' <span style="color:#888">' + handleHTML(m.user_id) + '</span>' : '') + '<br><span style="color:#888">' + escapeHtml((m.caption || "").slice(0, 80)) + ' - ' + (m.category || 'Meme') + ' - ' + (m.views || 0) + ' views</span><br><span style="color:#555;font-size:11px">ID: ' + escapeHtml(String(m.id)) + '</span></div><button class="admin-del" onclick="openDeleteModal(\'' + m.id + '\')">Delete</button></div>').join("") || "No posts found for this search"}
-    function showAdminTab(t) {if (!isAdmin() && t !== "reports") {showToast("Team access only"); return } adminTab = t; document.getElementById("adminSearchInput").placeholder = t === "reports" ? "Search reports, reporter, post owner, reason..." : t === "monetize" || t === "ocp" ? "Search name, username, email..." : "Search posts by title, hashtag, user..."; Object.entries({posts: ["tabPosts", "adminList"], reports: ["tabReports", "adminReports"], roles: ["tabRoles", "adminRoles"], monetize: ["tabMonetize", "adminMonetize"], ocp: ["tabOcp", "adminOcp"]}).forEach(([k, [tab, panel]]) => {const b = document.getElementById(tab); b.style.display = (!isAdmin() && k !== "reports") ? "none" : "block"; b.style.background = t === k ? "var(--accent)" : "#262626"; b.style.color = t === k ? "#24170b" : "#fff"; document.getElementById(panel).style.display = t === k ? "block" : "none"}); document.getElementById("adminUploadSettings").style.display = isAdmin() ? "block" : "none"; if (t === "posts") renderAdminList(); if (t === "reports") loadAdminReports(); if (t === "roles") renderAdminRoles(); if (t === "monetize") loadMonetizeRequests(); if (t === "ocp") loadVerifyRequests(); const showTargets = isAdmin() && (t === "monetize" || t === "ocp"); document.getElementById("adminTargets").style.display = showTargets ? "block" : "none"; if (showTargets) fillTargets()}
+    function showAdminTab(t) {if (!isAdmin() && t !== "reports") {showToast("Team access only"); return } adminTab = t; document.getElementById("adminSearchInput").placeholder = t === "reports" ? "Search reports, reporter, post owner, reason..." : t === "monetize" || t === "ocp" ? "Search name, username, email..." : t === "ads" ? "Search business, name, email, status..." : "Search posts by title, hashtag, user..."; Object.entries({posts: ["tabPosts", "adminList"], reports: ["tabReports", "adminReports"], roles: ["tabRoles", "adminRoles"], monetize: ["tabMonetize", "adminMonetize"], ocp: ["tabOcp", "adminOcp"], ads: ["tabAds", "adminAds"]}).forEach(([k, [tab, panel]]) => {const b = document.getElementById(tab); b.style.display = (!isAdmin() && k !== "reports") ? "none" : "block"; b.style.background = t === k ? "var(--accent)" : "#262626"; b.style.color = t === k ? "#24170b" : "#fff"; document.getElementById(panel).style.display = t === k ? "block" : "none"}); document.getElementById("adminUploadSettings").style.display = isAdmin() ? "block" : "none"; if (t === "posts") renderAdminList(); if (t === "reports") loadAdminReports(); if (t === "roles") renderAdminRoles(); if (t === "monetize") loadMonetizeRequests(); if (t === "ocp") loadVerifyRequests(); if (t === "ads") loadAdRequests(); const showTargets = isAdmin() && (t === "monetize" || t === "ocp"); document.getElementById("adminTargets").style.display = showTargets ? "block" : "none"; if (showTargets) fillTargets()}
     async function renderAdminRoles() {if (!isAdmin()) return; await loadMemberRoles(); const root = document.getElementById("adminRoleList"); const rows = Object.entries(memberRoleMap).sort((a, b) => a[0].localeCompare(b[0])); root.innerHTML = rows.length ? rows.map(([email, role]) => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #262626;font-size:12px"><span style="min-width:0;overflow-wrap:anywhere">' + escapeHtml(email) + '<br><b style="color:var(--accent)">' + escapeHtml(role) + '</b></span><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="prefillMemberRole(\'' + escapeHtml(email).replace(/'/g, "&#39;") + '\',\'' + escapeHtml(role) + '\')" style="background:#262626;color:#fff;border:0;padding:7px 10px;border-radius:8px">Edit</button><button onclick="removeMemberRole(\'' + escapeHtml(email).replace(/'/g, "&#39;") + '\')" style="background:#7f1d1d;color:#fff;border:0;padding:7px 10px;border-radius:8px">Remove</button></div></div>').join('') : '<div style="color:#888;font-size:12px;padding:8px 0">No member roles assigned yet.</div>'}
     function prefillMemberRole(email, role) {document.getElementById("roleEmailInput").value = email; document.getElementById("roleSelect").value = role}
     async function removeMemberRole(email) {if (!isAdmin()) {showToast("Admin only"); return } if (!confirm("Remove the role from " + email + "?")) return; try {const {error} = await supabaseClient.from("user_roles").delete().eq("email", email.toLowerCase().trim()); if (error) throw error; await loadMemberRoles(); renderAdminRoles(); renderFeed(); if (currentProfileId) openProfile(currentProfileId); if (document.getElementById("roleEmailInput").value.trim().toLowerCase() === email.toLowerCase()) document.getElementById("roleSelect").value = ""; showToast("Role removed")} catch (e) {alert("Could not remove role. Check the user_roles SQL setup and Supabase policies. " + e.message)} }
     async function saveMemberRole() {if (!isAdmin()) {showToast("Admin only"); return } const email = document.getElementById("roleEmailInput").value.trim().toLowerCase(); const role = document.getElementById("roleSelect").value; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {showToast("Enter a valid email"); return } try {let result; if (!role) {result = await supabaseClient.from("user_roles").delete().eq("email", email)} else {result = await supabaseClient.from("user_roles").upsert({email, role, updated_at: new Date().toISOString()}, {onConflict: "email"})} if (result.error) throw result.error; await loadMemberRoles(); renderAdminRoles(); renderFeed(); if (currentProfileId) openProfile(currentProfileId); showToast(role ? "Role saved" : "Role removed")} catch (e) {alert("Could not save role. Check the user_roles SQL setup and Supabase policies. " + e.message)} }
     function toggleAdminPanel() {if (!canOpenAdminPanel()) {showToast("No access"); return } const p = document.getElementById("adminPanel"); if (p.style.display === "block") {p.style.display = "none"; document.body.style.overflow = ""; return } pauseAllVideos(); p.style.display = "block"; document.body.style.overflow = "hidden"; document.getElementById("adminSearchInput").value = ""; loadMemberRoles().then(() => {renderFeed(); updateLoginUI()}); showAdminTab(isAdmin() ? 'posts' : 'reports'); if (isAdmin()) loadVideoUploadSetting().then(renderVideoUploadSetting); window.scrollTo({top: 0})}
-    function renderAdminSearch() {if (adminTab === "reports") renderAdminReports(); else if (adminTab === "posts") renderAdminList(); else if (adminTab === "monetize") renderMonetizeRequests(); else if (adminTab === "ocp") renderVerifyRequests()}
+    function renderAdminSearch() {if (adminTab === "reports") renderAdminReports(); else if (adminTab === "posts") renderAdminList(); else if (adminTab === "monetize") renderMonetizeRequests(); else if (adminTab === "ocp") renderVerifyRequests(); else if (adminTab === "ads") renderAdRequests()}
     async function loadAdminReports() {const {data, error} = await supabaseClient.from("reports").select("*").order("created_at", {ascending: false}).limit(200); if (error) {document.getElementById("adminReports").innerHTML = '<div style="color:#ff7777;padding:12px">Could not load reports: ' + escapeHtml(error.message) + '</div>'; return } currentAdminReports = data || []; renderAdminReports()}
     function renderAdminReports() {const q = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase(); let filtered = currentAdminReports; if (q) filtered = filtered.filter(r => {const m = memes.find(x => String(x.id) === String(r.meme_id)); const hay = [r.reason, r.reporter_name, r.reporter_email, r.reporter_id, r.message, r.meme_id, m?.user_name, m?.user_email, m?.caption, m?.user_id].filter(Boolean).join(" ").toLowerCase(); return hay.includes(q) || q.split(/\s+/).every(w => hay.includes(w))}); document.getElementById("adminStats").innerHTML = 'Showing: <b style="color:#fff">' + filtered.length + '</b> / ' + currentAdminReports.length + ' reports'; document.getElementById("adminReports").innerHTML = filtered.map(r => {const m = memes.find(x => String(x.id) === String(r.meme_id)); const owner = m?.user_name || m?.user_email || 'Unknown post owner'; return '<div class="admin-item" style="cursor:pointer" onclick="openAdminReportDetail(\'' + String(r.id).replace(/\\/g, '').replace(/'/g, "\\'") + '\')">' + thumbHTML(r.image_url || m?.image_url || 'foxra-logo.png') + '<div class="admin-info"><b>Reason: ' + escapeHtml(r.reason || 'Unspecified') + '</b><br><span style="color:#aaa">Post by ' + escapeHtml(owner) + '</span><br><small style="color:#888">Reported by ' + escapeHtml(r.reporter_name || r.reporter_email || 'Unknown') + ' · ' + escapeHtml(timeAgo(r.created_at)) + '</small></div><button class="admin-del" onclick="event.stopPropagation();openAdminReportDetail(\'' + String(r.id).replace(/'/g, "\\'") + '\')">View details</button></div>'}).join("") || '<div style="color:#888;padding:12px">No reports match this search.</div>'}
     function openAdminReportDetail(reportId) {const r = currentAdminReports.find(x => String(x.id) === String(reportId)); if (!r) return; currentAdminReport = r; const m = memes.find(x => String(x.id) === String(r.meme_id)); const stamp = r.created_at ? new Date(r.created_at).toLocaleString() : "Unknown date"; const body = document.getElementById("adminReportDetailBody"); const mediaUrl = r.image_url || m?.image_url; body.innerHTML = (mediaUrl ? (isVideoUrl(mediaUrl) ? '<video src="' + escapeHtml(mediaUrl) + '" controls playsinline preload="metadata" style="width:100%;max-height:230px;object-fit:contain;background:#000;border-radius:10px;margin-bottom:12px"></video>' : '<img src="' + escapeHtml(mediaUrl) + '" style="width:100%;max-height:230px;object-fit:contain;background:#000;border-radius:10px;margin-bottom:12px">') : '') + '<div style="display:grid;gap:10px;font-size:13px"><div><span style="color:#999">Who posted</span><br><b>' + escapeHtml(m?.user_name || m?.user_email || 'Unknown') + '</b>' + (m?.user_email ? '<br><span style="color:#888">' + escapeHtml(m.user_email) + '</span>' : '') + '</div><div><span style="color:#999">Post</span><br>' + escapeHtml(m?.caption || 'Post details unavailable') + '</div><div><span style="color:#999">Who reported</span><br><b>' + escapeHtml(r.reporter_name || 'Unknown') + '</b>' + (r.reporter_email ? '<br><span style="color:#888">' + escapeHtml(r.reporter_email) + '</span>' : '') + (r.reporter_id ? '<br><small style="color:#777">User ID: ' + escapeHtml(r.reporter_id) + '</small>' : '') + '</div><div><span style="color:#999">Report reason</span><br><b>' + escapeHtml(r.reason || 'Unspecified') + '</b></div><div><span style="color:#999">Report message</span><br>' + escapeHtml(r.message || 'No additional message provided') + '</div><div><span style="color:#999">When reported</span><br>' + escapeHtml(stamp) + '</div></div>'; document.getElementById("adminReportDetail").style.display = "flex"}
@@ -2842,7 +2862,7 @@
     }
     async function loadMemes(showBannerIfNew = false) {
       if (showBannerIfNew && (isShortsOpen() || isAnyVideoPlaying())) return;   // don't interrupt Shorts or a playing video
-      document.getElementById("loading").style.display = "block"; const {data, error} = await supabaseClient.from("memes").select("*").order("created_at", {ascending: false}); if (error) {document.getElementById("loading").style.display = "none"; return } let newCount = (data || []).length; if (lastMemeCount > 0 && newCount > lastMemeCount && showBannerIfNew) {document.getElementById("newPostBanner").style.display = "flex"; document.getElementById("loading").style.display = "none"; return } memes = data || []; lastMemeCount = memes.length; document.getElementById("newPostBanner").style.display = "none"; await loadProfileCache(); for (let m of memes) {const lc = await supabaseClient.from("likes").select("*", {count: "exact", head: true}).eq("meme_id", m.id); m.likes_count = lc.count || 0; const cmRes = await supabaseClient.from("comments").select("*").eq("meme_id", m.id).order("created_at", {ascending: true}); m.comments = cmRes.data || []; if (currentUser) {const lRes = await supabaseClient.from("likes").select("*").eq("meme_id", m.id).eq("user_id", currentUser.id).maybeSingle(); m.liked = !!lRes.data; const sRes = await supabaseClient.from("saves").select("*").eq("meme_id", m.id).eq("user_id", currentUser.id).maybeSingle(); m.saved = !!sRes.data} else {m.liked = false; m.saved = false} } document.getElementById("loading").style.display = "none"; syncFeedOrder(); refreshView(); renderSuggest();
+      document.getElementById("loading").style.display = "block"; const {data, error} = await supabaseClient.from("memes").select("*").order("created_at", {ascending: false}); if (error) {document.getElementById("loading").style.display = "none"; return } let newCount = (data || []).length; if (lastMemeCount > 0 && newCount > lastMemeCount && showBannerIfNew) {document.getElementById("newPostBanner").style.display = "flex"; document.getElementById("loading").style.display = "none"; return } memes = data || []; lastMemeCount = memes.length; document.getElementById("newPostBanner").style.display = "none"; await loadProfileCache(); for (let m of memes) {const lc = await supabaseClient.from("likes").select("*", {count: "exact", head: true}).eq("meme_id", m.id); m.likes_count = lc.count || 0; const cmRes = await supabaseClient.from("comments").select("*").eq("meme_id", m.id).order("created_at", {ascending: true}); m.comments = cmRes.data || []; if (currentUser) {const lRes = await supabaseClient.from("likes").select("*").eq("meme_id", m.id).eq("user_id", currentUser.id).maybeSingle(); m.liked = !!lRes.data; const sRes = await supabaseClient.from("saves").select("*").eq("meme_id", m.id).eq("user_id", currentUser.id).maybeSingle(); m.saved = !!sRes.data} else {m.liked = false; m.saved = false} } await loadAds(); document.getElementById("loading").style.display = "none"; syncFeedOrder(); refreshView(); renderSuggest();
       // Open a shared post link (…/feed/post/POSTID) once the posts are loaded
       if (pendingRoutePostId) {
         const id = pendingRoutePostId; pendingRoutePostId = null;
@@ -2968,7 +2988,12 @@
       }
       feedEl.innerHTML = "";
       if (!list.length) {feedEl.innerHTML = '<div class="empty-feed">No posts yet</div>'; return }
-      list.forEach((m, i) => {feedEl.appendChild(createPost(m)); if (i === 1) {const ad = document.createElement("div"); ad.innerHTML = '<div class="sponsored">Sponsored</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png" alt="Sponsored"></a></div>'; feedEl.appendChild(ad)} });
+      const banners = runningAds("banner");
+      list.forEach((m, i) => {
+        feedEl.appendChild(createPost(m));
+        if (banners.length) {if ((i + 1) % 2 === 0) feedEl.appendChild(createBanner(banners[((i + 1) / 2 - 1) % banners.length]))}
+        else if (i === 1) {const ad = document.createElement("div"); ad.innerHTML = '<div class="sponsored">Sponsored / Ad</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png" alt="Sponsored"></a></div>'; feedEl.appendChild(ad)}
+      });
     }
     async function toggleLike(id) {if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } const m = memes.find(x => x.id === id); if (!m || m.busy) return; m.busy = true; const was = !!m.liked; m.liked = !was; m.likes_count = Math.max(0, (m.likes_count || 0) + (was ? -1 : 1)); updateShorts(); const {error} = was ? await supabaseClient.from("likes").delete().eq("meme_id", id).eq("user_id", currentUser.id) : await supabaseClient.from("likes").insert({meme_id: id, user_id: currentUser.id}); m.busy = false; if (error) {m.liked = was; m.likes_count = Math.max(0, m.likes_count + (was ? 1 : -1)); updateShorts(); showToast("Could not save like") } else if (!was) userInterest[m.category] = (userInterest[m.category] || 0) + 1}
     async function toggleSave(id) {if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } const m = memes.find(x => x.id === id); if (!m) return; const was = !!m.saved; const {error} = was ? await supabaseClient.from("saves").delete().eq("meme_id", id).eq("user_id", currentUser.id) : await supabaseClient.from("saves").insert({meme_id: id, user_id: currentUser.id}); if (error) {showToast("Could not save"); return } m.saved = !was; updateShorts(); if (showSavedOnly || currentFilter === "saved") renderFeed(); showToast(was ? "Removed from Saved" : "Saved")}
@@ -3209,8 +3234,13 @@
       shortsView.classList.add("open");
       document.body.classList.add("shorts-open");
       shortsFeed.innerHTML = "";
-      list.forEach(m => shortsFeed.appendChild(createShort(m)));
-      shortsFeed.scrollTop = start * shortsFeed.clientHeight;
+      const postAds = runningAds("post");
+      list.forEach((m, i) => {
+        shortsFeed.appendChild(createShort(m));
+        if (postAds.length && (i + 1) % 3 === 0) shortsFeed.appendChild(createAdShort(postAds[((i + 1) / 3 - 1) % postAds.length]));
+      });
+      const startIndex = [...shortsFeed.children].findIndex(el => el.dataset.id === String(list[start].id));
+      shortsFeed.scrollTop = startIndex * shortsFeed.clientHeight;
       currentMemeId = list[start].id;
       if (!opts || !opts.noRoute) setRoute("post/" + encodeURIComponent(currentMemeId));
       if (shortsObserver) shortsObserver.disconnect();
@@ -3279,6 +3309,14 @@
       v.play().catch(() => {shortsMuted = true; v.muted = true; updateMuteButton(); v.play().catch(() => { })});   // browsers may block sound autoplay
     }
     function activateShort(el) {
+      if (el.classList.contains("short-ad")) {
+        shortsFeed.querySelectorAll("video").forEach(v => {if (!el.contains(v)) v.pause()});
+        document.getElementById("shortMute").style.display = el.querySelector("video") ? "flex" : "none";
+        if (!profileScreen.classList.contains("overlay")) playShort(el);
+        visibleAd = el;
+        return;
+      }
+      visibleAd = null;
       const m = memes.find(x => String(x.id) === el.dataset.id); if (!m) return;
       currentMemeId = m.id;
       shortsFeed.querySelectorAll("video").forEach(v => {if (!el.contains(v)) v.pause()});
@@ -3288,7 +3326,7 @@
       playShort(el);
       addView(m.id);
     }
-    function currentShort() {return [...shortsFeed.children].find(el => el.dataset.id === String(currentMemeId))}
+    function currentShort() {if (visibleAd && visibleAd.isConnected) return visibleAd; return [...shortsFeed.children].find(el => el.dataset.id === String(currentMemeId))}
     function updateMuteButton() {document.getElementById("shortMute").innerHTML = icon(shortsMuted ? "muted" : "volume")}
     function toggleShortsMute() {shortsMuted = !shortsMuted; shortsFeed.querySelectorAll("video").forEach(v => v.muted = shortsMuted); updateMuteButton()}
 
@@ -3318,7 +3356,7 @@
       if (!isShortsOpen()) return;
       const el = [...shortsFeed.children].find(x => x.dataset.id === String(id));
       if (el) el.remove();
-      if (!shortsFeed.children.length) closeShorts();
+      if (!shortsFeed.querySelector(".short:not(.short-ad)")) closeShorts();
     }
     document.addEventListener("keydown", e => {
       if (!isShortsOpen() || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
@@ -3551,6 +3589,78 @@
       media.addEventListener("play", () => {stop(); timer = setInterval(() => {if (!media.isConnected || media.paused) stop(); else draw(.35)}, 200)});
       media.addEventListener("pause", stop);
       if (media.readyState >= 2) draw(1);
+    }
+
+    /* ================= PAID ADS ================= */
+    let activeAds = [], visibleAd = null;
+    async function loadAds() {
+      try {const {data, error} = await supabaseClient.rpc("active_ads"); if (error) throw error; activeAds = data || []}
+      catch (e) {console.warn("Could not load ads:", e.message)}
+    }
+    function runningAds(type) {return activeAds.filter(a => a.ad_type === type && new Date(a.ends_at) > new Date())}
+    function adLink(a) {return /^https:\/\//i.test(a.final_link) ? escapeHtml(a.final_link) : "#"}
+    function adCopy(a) {
+      return '<div class="ad-copy"><b>' + escapeHtml(a.headline) + '</b>' + escapeHtml(a.description)
+        + '<a class="ad-cta" href="' + adLink(a) + '" target="_blank" rel="noopener noreferrer sponsored">' + escapeHtml(a.button_text) + '</a></div>';
+    }
+    function createBanner(a) {
+      const el = document.createElement("div"); el.className = "ad-card";
+      el.innerHTML = '<div class="ad-top"><span>' + escapeHtml(a.business_name) + '</span><span class="ad-label">Sponsored / Ad</span></div>'
+        + '<a href="' + adLink(a) + '" target="_blank" rel="noopener noreferrer sponsored"><img src="' + escapeHtml(a.media_url) + '" loading="lazy" alt="' + escapeHtml(a.headline) + '"></a>' + adCopy(a);
+      return el;
+    }
+    function createAdShort(a) {
+      const el = document.createElement("section"); el.className = "short short-ad";
+      const url = escapeHtml(a.media_url);
+      el.innerHTML = (a.media_type === "video" ? '<video class="short-media" src="' + url + '" loop playsinline webkit-playsinline preload="metadata"></video>' : '<img class="short-media" src="' + url + '" loading="lazy" alt="Advertisement">')
+        + '<span class="ad-label">Sponsored / Ad</span><div class="short-info"><div style="font-weight:800;margin-bottom:4px">' + escapeHtml(a.business_name) + '</div>' + adCopy(a) + '</div>';
+      const video = el.querySelector("video");
+      if (video) video.onclick = () => {if (video.paused) video.play().catch(() => { }); else video.pause()};
+      addAmbient(el, el.querySelector(".short-media"));
+      return el;
+    }
+
+    /* ---------- Admin: Ads tab (owner + Team only) ---------- */
+    let adRequests = [];
+    async function loadAdRequests() {
+      if (!isAdmin()) return;
+      const root = document.getElementById("adminAds");
+      root.innerHTML = '<div style="color:#888;padding:12px">Loading...</div>';
+      await supabaseClient.rpc("expire_ads");
+      const {data, error} = await supabaseClient.from("ad_requests").select("*").order("created_at", {ascending: false});
+      if (error) {root.innerHTML = '<div style="padding:12px">Could not load ads: ' + escapeHtml(error.message) + '</div>'; return }
+      adRequests = data || [];
+      // Slips are private: make a link that works for one hour
+      await Promise.all(adRequests.map(async a => {const r = await supabaseClient.storage.from("ad-slips").createSignedUrl(a.slip_path, 3600); a.slip_url = r.data?.signedUrl || ""}));
+      if (adminTab === "ads") renderAdRequests();
+    }
+    function renderAdRequests() {
+      const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
+      const rows = adRequests.filter(a => !q || [a.business_name, a.contact_name, a.email, a.whatsapp, a.status, a.headline].join(" ").toLowerCase().includes(q))
+        .sort((a, b) => (a.status === "PENDING" ? 0 : 1) - (b.status === "PENDING" ? 0 : 1));
+      document.getElementById("adminStats").textContent = "Showing: " + rows.length + " / " + adRequests.length + " ads";
+      const root = document.getElementById("adminAds");
+      const when = t => t ? new Date(t).toLocaleString() : "-";
+      root.innerHTML = rows.map(a => {
+        let wa = String(a.whatsapp).replace(/\D/g, ""); if (wa.startsWith("0")) wa = "94" + wa.slice(1);
+        const info = [["Name", a.contact_name], ["Goal", a.goal], ["Ad type", (a.ad_type === "banner" ? "Banner" : "Post Ad") + " - Rs. " + a.price], ["Requested dates", a.start_date + " to " + a.end_date], ["Target", a.target_location + ", " + a.target_age + ", " + a.target_gender], ["Headline", a.headline], ["Description", a.description], ["Button", a.button_text], ["Link", a.final_link], ["Submitted", when(a.created_at)]];
+        if (a.starts_at) info.push(["Live", when(a.starts_at) + " to " + when(a.ends_at)]);
+        return '<div class="mon-card" data-id="' + escapeHtml(a.id) + '"><b style="font-size:15px">' + escapeHtml(a.business_name) + '</b> · <b>' + escapeHtml(a.status) + '</b>'
+          + '<div class="mon-email">Email: <a href="mailto:' + escapeHtml(a.email) + '">' + escapeHtml(a.email) + '</a><br>WhatsApp: <a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + escapeHtml(a.whatsapp) + '</a></div>'
+          + info.map(([k, v]) => k + ": " + escapeHtml(v)).join("<br>")
+          + (a.media_type === "video" ? '<video class="ad-admin-media" src="' + escapeHtml(a.media_url) + '" controls preload="metadata"></video>' : '<img class="ad-admin-media" style="width:100%;height:auto;border-radius:8px" src="' + escapeHtml(a.media_url) + '" alt="Ad">')
+          + '<div><b>Payment slip</b></div>' + (a.slip_url ? '<a href="' + escapeHtml(a.slip_url) + '" target="_blank" rel="noopener"><img class="ad-admin-media" style="width:100%;height:auto;border-radius:8px" src="' + escapeHtml(a.slip_url) + '" alt="Payment slip"></a>' : '<div>Slip could not be loaded</div>')
+          + (a.status === "PENDING" ? '<div class="mon-actions"><button data-action="approve" style="background:#16a34a">Approve</button><button data-action="reject" style="background:#dc2626">Reject</button></div>' : a.status === "ACTIVE" ? '<div class="mon-actions"><button data-action="stop" style="background:#dc2626">Stop ad</button></div>' : '') + '</div>';
+      }).join("") || '<div style="color:#888;padding:12px">No ad requests.</div>';
+      root.querySelectorAll("button[data-action]").forEach(b => b.onclick = () => reviewAd(b.closest(".mon-card").dataset.id, b.dataset.action));
+    }
+    async function reviewAd(id, action) {
+      if (!isAdmin()) {showToast("Team access only"); return }
+      if (!confirm({approve: "Approve this ad? Check the payment slip and your bank account first.", reject: "Reject this ad?", stop: "Stop this ad now?"}[action])) return;
+      const {error} = await supabaseClient.rpc("review_ad", {ad_id: id, action});
+      if (error) {alert("Could not save: " + error.message); return }
+      showToast({approve: "Ad approved", reject: "Ad rejected", stop: "Ad stopped"}[action]);
+      await loadAds(); renderFeed(); loadAdRequests();
     }
 
     /* ================= IMAGE COMPRESSION ================= */
