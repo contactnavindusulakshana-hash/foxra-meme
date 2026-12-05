@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advertise on MemeBox</title>
+<link rel="icon" type="image/png" href="/feed/TitleIcon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { color-scheme: dark }
+  * { box-sizing: border-box }
+  body { margin:0; background:#000; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.5 }
+  header { position:sticky; top:0; z-index:5; height:60px; display:flex; align-items:center; gap:12px; padding:0 16px; background:#000; border-bottom:1px solid #262626 }
+  header .logo { width:38px; height:38px; object-fit:contain }
+  header .title { height:30px; max-width:60vw; object-fit:contain }
+  main { max-width:560px; margin:0 auto; padding:20px 16px 48px }
+  h1 { font-size:20px; margin:0 0 8px }
+  ol { padding-left:20px; margin:0 }
+  .box { border:1px solid #333; border-radius:12px; padding:16px; margin-bottom:20px }
+  label, legend { display:block; font-size:14px; font-weight:700; margin:16px 0 6px; padding:0 }
+  input[type=text], input[type=tel], input[type=email], input[type=url], input[type=date], input[type=file], select, textarea {
+    width:100%; min-height:46px; padding:11px 12px; border-radius:10px; border:1px solid #444; background:#0d0d0d; color:#fff; font:inherit }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline:2px solid #fff; outline-offset:1px }
+  textarea { height:84px; resize:vertical }
+  input[readonly] { color:#bbb }
+  input::file-selector-button { background:#fff; color:#000; border:0; border-radius:8px; padding:6px 12px; margin-right:10px; font-weight:700 }
+  fieldset { border:0; padding:0; margin:0; min-width:0 }
+  fieldset fieldset { margin-top:16px }
+  fieldset fieldset legend { margin-top:0 }
+  .choice { display:flex; gap:10px; align-items:flex-start; font-weight:400; margin:8px 0; padding:12px; border:1px solid #333; border-radius:10px }
+  .choice input { accent-color:#fff; margin-top:4px }
+  .hint { font-size:12px; color:#aaa; margin-top:4px }
+  .counter { text-align:right }
+  .row { display:flex; gap:12px } .row > div { flex:1; min-width:0 }
+  button { background:#fff; color:#000; border:0; border-radius:10px; padding:13px 18px; font:inherit; font-weight:800; cursor:pointer; width:100% }
+  button:disabled { opacity:.5; cursor:default }
+  a { color:#fff }
+  #message { border:1px solid #fff; border-radius:10px; padding:14px; margin-top:16px; font-weight:700 }
+  #preview img, #preview video { max-width:100%; max-height:260px; border-radius:10px; margin-top:8px; display:block }
+  [hidden] { display:none !important }
+  footer { border-top:1px solid #262626; margin-top:28px; padding-top:16px; font-size:13px; color:#bbb }
+  @media (max-width:420px) { .row { flex-direction:column; gap:0 } }
+</style>
+</head>
+<body>
+<header>
+  <a href="/feed/"><img class="logo" src="/feed/foxra-logo.png" alt="MemeBox home"></a>
+  <img class="title" src="/feed/TitleIcon.png" alt="MemeBox" onerror="this.onerror=null;this.src='/feed/TiteleIcon.png'">
+</header>
+<main>
+  <section class="box">
+    <h1>HOW MEMEBOX ADS WORK - SAME LIKE YOUTUBE ADS</h1>
+    <ol>
+      <li>Choose Your Ad Type</li>
+      <li>Fill The Form</li>
+      <li>Upload Your Ad</li>
+      <li>Pay By Bank Transfer</li>
+      <li>We Review Your Ad in 24 Hours</li>
+      <li>Your Ad Goes Live for 7 Days</li>
+      <li>After 7 Days Ad Auto-Stops</li>
+    </ol>
+  </section>
+
+  <section class="box">
+    <b>Payment: Bank Transfer Only.</b> No Cash, No KOKO, No Card.<br>
+    Ask Admin for bank details: <a href="mailto:contact.memeboxlk@gmail.com?subject=MemeBox%20Ad%20Bank%20Details">contact.memeboxlk@gmail.com</a>
+  </section>
+
+  <section class="box" id="loginBox" hidden>
+    <p style="margin-top:0">Sign in with Google to place an ad.</p>
+    <button type="button" id="loginBtn">Sign in with Google</button>
+  </section>
+
+  <form id="adForm">
+    <fieldset id="fields" disabled>
+      <label for="business">Business Name *</label>
+      <input type="text" id="business" maxlength="80" required autocomplete="organization">
+      <label for="name">Your Name *</label>
+      <input type="text" id="name" maxlength="80" required autocomplete="name">
+      <label for="whatsapp">WhatsApp Number *</label>
+      <input type="tel" id="whatsapp" required placeholder="07X XXX XXXX" autocomplete="tel">
+      <label for="email">Email *</label>
+      <input type="email" id="email" maxlength="120" required autocomplete="email">
+
+      <label for="goal">Goal *</label>
+      <select id="goal" required><option value="">Choose</option><option>Sales</option><option>Followers</option><option>Website Visits</option><option>Brand Awareness</option></select>
+
+      <fieldset>
+        <legend>Ad Type *</legend>
+        <label class="choice"><input type="radio" name="adType" value="banner" required><span><b>Banner Ad - Rs. 1000 / 7 Days</b><br>Home Feed, after every 2 posts. Image only.</span></label>
+        <label class="choice"><input type="radio" name="adType" value="post"><span><b>Post Ad - Rs. 2000 / 7 Days</b><br>Scroll Feed, after every 3 posts. Image or video.</span></label>
+      </fieldset>
+
+      <label for="budget">Budget</label>
+      <input type="text" id="budget" readonly value="Choose an ad type">
+
+      <div class="row">
+        <div><label for="start">Start Date *</label><input type="date" id="start" required></div>
+        <div><label for="end">End Date *</label><input type="date" id="end" readonly required></div>
+      </div>
+      <div class="hint">7 days. If we approve after your start date, the 7 days begin at approval.</div>
+
+      <label for="location">Target Location *</label>
+      <select id="location" required><option value="">Choose</option><option>Beruwala</option><option>Colombo</option><option>All Sri Lanka</option><option>Other</option></select>
+      <div class="row">
+        <div><label for="age">Target Age *</label><select id="age" required><option value="">Choose</option><option>13-17</option><option>18-24</option><option>25-34</option><option>35+</option><option>All</option></select></div>
+        <div><label for="gender">Target Gender *</label><select id="gender" required><option value="">Choose</option><option>Male</option><option>Female</option><option>All</option></select></div>
+      </div>
+      <div class="hint">Target choices tell us who your ad is for. Ads are currently shown to all MemeBox visitors.</div>
+
+      <label for="media">Upload Image OR Video *</label>
+      <input type="file" id="media" accept="image/*,video/*" required>
+      <div class="hint">Video: maximum 30 seconds and 10 MB.</div>
+      <div id="preview"></div>
+
+      <label for="headline">Headline *</label>
+      <input type="text" id="headline" maxlength="30" required>
+      <div class="hint counter" id="headlineCount">0 / 30</div>
+      <label for="description">Description *</label>
+      <textarea id="description" maxlength="90" required></textarea>
+      <div class="hint counter" id="descriptionCount">0 / 90</div>
+
+      <label for="button">Button Text *</label>
+      <select id="button" required><option value="">Choose</option><option>Shop Now</option><option>WhatsApp Us</option><option>Learn More</option><option>Order Now</option></select>
+      <label for="link">Final Link *</label>
+      <input type="url" id="link" maxlength="500" required placeholder="https://wa.me/94XXXXXXXXX or Instagram or website">
+      <div class="hint">Must start with https://</div>
+
+      <label for="slip">Payment Slip Upload *</label>
+      <input type="file" id="slip" accept="image/jpeg,image/png,image/webp" required>
+      <div class="hint">Photo of your bank transfer slip, up to 5 MB. Only MemeBox admins can see it.</div>
+
+      <label class="choice"><input type="checkbox" id="terms" required><span>I Agree To <a href="/feed/terms" target="_blank" rel="noopener">Terms</a> &amp; <a href="/feed/privacy" target="_blank" rel="noopener">Privacy Policy</a> *</span></label>
+
+      <button type="submit" id="submitBtn" style="margin-top:12px">Submit Ad</button>
+    </fieldset>
+  </form>
+  <div id="message" role="status" hidden></div>
+
+  <footer>
+    Email: <a href="mailto:contact.memeboxlk@gmail.com">contact.memeboxlk@gmail.com</a><br>
+    Location: Anuradhapura, Sri Lanka<br>
+    Payment: Bank Transfer Only - Ask Admin For Bank Details<br>
+    <a href="/feed/">Back to MemeBox</a> · <a href="/feed/terms">Terms</a> · <a href="/feed/privacy">Privacy</a>
+  </footer>
+</main>
+<script>
+  const db = supabase.createClient("https://rhaysfldyafivxrasijg.supabase.co", "sb_publishable_IZ3iEu9Lnr2JenFvvf-P_Q_4CL5KSsx");
+  const CLOUD_NAME = "stcvpuk9", UPLOAD_PRESET = "foxra_meme";
+  const PRICES = {banner: 1000, post: 2000};
+  const SUCCESS = "Your Ad Submitted! We Will Review Within 24 Hours. Check WhatsApp/Email For Update.";
+  const $ = id => document.getElementById(id);
+  let user = null, mediaOk = false, mediaCheck = 0;
+
+  function say(text) {$("message").textContent = text; $("message").hidden = !text}
+  const adType = () => document.querySelector('input[name="adType"]:checked')?.value || "";
+
+  // Dates (local time)
+  const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  $("start").min = iso(new Date());
+  function setEnd() {
+    if (!$("start").value) {$("end").value = ""; return }
+    const d = new Date($("start").value + "T00:00:00"); d.setDate(d.getDate() + 7); $("end").value = iso(d);
+  }
+  $("start").addEventListener("input", setEnd);
+
+  document.querySelectorAll('input[name="adType"]').forEach(r => r.addEventListener("change", () => {
+    $("budget").value = "Rs. " + PRICES[adType()] + " / 7 Days";
+    $("media").accept = adType() === "banner" ? "image/*" : "image/*,video/*";
+    checkMedia();
+  }));
+  ["headline", "description"].forEach(id => $(id).addEventListener("input", () => {$(id + "Count").textContent = $(id).value.length + " / " + $(id).maxLength}));
+
+  function videoSeconds(file) {
+    return new Promise((resolve, reject) => {
+      const v = document.createElement("video"), url = URL.createObjectURL(file);
+      v.preload = "metadata";
+      v.onloadedmetadata = () => {URL.revokeObjectURL(url); resolve(v.duration)};
+      v.onerror = () => {URL.revokeObjectURL(url); reject(new Error("Could not read this video. Use an MP4."))};
+      v.src = url;
+    });
+  }
+  async function checkMedia() {
+    const run = ++mediaCheck, file = $("media").files[0];
+    mediaOk = false; $("preview").innerHTML = "";
+    if (!file) return;
+    let problem = "";
+    const isVideo = file.type.startsWith("video/");
+    if (!isVideo && !file.type.startsWith("image/")) problem = "Choose an image or a video.";
+    else if (isVideo && adType() === "banner") problem = "Banner Ads are image only. Choose Post Ad for video.";
+    else if (isVideo && file.size > 10 * 1024 * 1024) problem = "Video must be 10 MB or smaller.";
+    else if (isVideo) {
+      try {const s = await videoSeconds(file); if (!(s <= 30.5)) problem = "Video must be 30 seconds or shorter."}
+      catch (e) {problem = e.message}
+    }
+    if (run !== mediaCheck) return;
+    if (problem) {$("media").value = ""; say(problem); return }
+    say(""); mediaOk = true;
+    const el = document.createElement(isVideo ? "video" : "img");
+    el.src = URL.createObjectURL(file); if (isVideo) el.controls = true; else el.alt = "Ad preview";
+    $("preview").appendChild(el);
+  }
+  $("media").addEventListener("change", checkMedia);
+
+  async function compress(file, maxWidth, quality) {
+    if (file.type === "image/gif") return file;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const scale = Math.min(1, maxWidth / img.naturalWidth), c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * scale); c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", quality));
+      return new File([blob], "image.jpg", {type: "image/jpeg"});
+    } catch (e) {throw new Error("Could not read an image. Use a JPG or PNG.")}
+    finally {URL.revokeObjectURL(url)}
+  }
+  async function uploadMedia(file) {
+    const type = file.type.startsWith("video/") ? "video" : "image";
+    const form = new FormData();
+    form.append("file", type === "image" ? await compress(file, 1080, .8) : file);
+    form.append("upload_preset", UPLOAD_PRESET);
+    const res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/" + type + "/upload", {method: "POST", body: form});
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.secure_url) throw new Error(out.error?.message || "Ad upload failed");
+    return {url: out.secure_url, type};
+  }
+
+  $("adForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!user) return;
+    const phone = $("whatsapp").value.replace(/[\s()-]/g, "");
+    if (!/^\+?\d{9,15}$/.test(phone)) {say("Enter a valid WhatsApp number."); return }
+    if (!/^https:\/\/[^\s]+\.[^\s]+$/i.test($("link").value.trim())) {say("Final Link must start with https://"); return }
+    if (!mediaOk) {say("Upload your image or video."); return }
+    const slip = $("slip").files[0];
+    if (!slip || !slip.type.startsWith("image/")) {say("Upload a photo of your payment slip."); return }
+    if (["business", "name", "headline", "description"].some(id => !$(id).value.trim())) {say("Fill all required fields."); return }
+
+    const btn = $("submitBtn"); btn.disabled = true; btn.textContent = "Uploading..."; say("");
+    try {
+      const slipFile = await compress(slip, 1400, .85);
+      if (slipFile.size > 5 * 1024 * 1024) throw new Error("Payment slip must be 5 MB or smaller.");
+      const slipPath = user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + (slipFile.type === "image/gif" ? ".gif" : ".jpg");
+      const up = await db.storage.from("ad-slips").upload(slipPath, slipFile, {contentType: slipFile.type});
+      if (up.error) throw up.error;
+      const media = await uploadMedia($("media").files[0]);
+      const {error} = await db.rpc("submit_ad", {ad: {
+        business_name: $("business").value.trim(), contact_name: $("name").value.trim(), whatsapp: phone, email: $("email").value.trim(),
+        goal: $("goal").value, ad_type: adType(), start_date: $("start").value,
+        target_location: $("location").value, target_age: $("age").value, target_gender: $("gender").value,
+        media_url: media.url, media_type: media.type, headline: $("headline").value.trim(), description: $("description").value.trim(),
+        button_text: $("button").value, final_link: $("link").value.trim(), slip_path: slipPath, terms_accepted: $("terms").checked
+      }});
+      if (error) throw error;
+      $("adForm").reset(); $("preview").innerHTML = ""; mediaOk = false; $("headlineCount").textContent = "0 / 30"; $("descriptionCount").textContent = "0 / 90";
+      $("adForm").hidden = true; say(SUCCESS);
+      $("message").scrollIntoView({block: "center"});
+    } catch (err) {say("Could not submit: " + err.message)}
+    btn.disabled = false; btn.textContent = "Submit Ad";
+  });
+
+  $("loginBtn").addEventListener("click", async () => {
+    const {error} = await db.auth.signInWithOAuth({provider: "google", options: {redirectTo: "https://memeboxlk.github.io/feed/ads"}});
+    if (error) say(error.message);
+  });
+  (async () => {
+    const {data} = await db.auth.getSession();
+    user = data.session?.user || null;
+    $("loginBox").hidden = !!user; $("fields").disabled = !user;
+    if (user) {$("email").value = user.email || ""; $("name").value = user.user_metadata?.full_name || ""}
+  })();
+</script>
+</body>
+</html>
