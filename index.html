@@ -3000,7 +3000,7 @@
       list.forEach((m, i) => {
         feedEl.appendChild(createPost(m));
         if (banners.length) {if ((i + 1) % 2 === 0) feedEl.appendChild(createBanner(banners[((i + 1) / 2 - 1) % banners.length]))}
-        else if (i === 1) {const ad = document.createElement("div"); ad.innerHTML = '<div class="sponsored">Sponsored / Ad</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://foxrameme.com" target="_blank"><img src="AD.png" alt="Sponsored"></a></div>'; feedEl.appendChild(ad)}
+        else if (i === 1) {const ad = document.createElement("div"); ad.innerHTML = '<div class="sponsored">Sponsored / Ad</div><div class="ad-banner" style="padding:4px 0 10px"><a href="https://memeboxlk.github.io/feed/ads" target="_blank"><img src="AD.png" alt="Sponsored"></a></div>'; feedEl.appendChild(ad)}
       });
     }
     async function toggleLike(id) {if (!currentUser) {showToast("Login first"); loginWithGoogle(); return } const m = memes.find(x => x.id === id); if (!m || m.busy) return; m.busy = true; const was = !!m.liked; m.liked = !was; m.likes_count = Math.max(0, (m.likes_count || 0) + (was ? -1 : 1)); updateShorts(); const {error} = was ? await supabaseClient.from("likes").delete().eq("meme_id", id).eq("user_id", currentUser.id) : await supabaseClient.from("likes").insert({meme_id: id, user_id: currentUser.id}); m.busy = false; if (error) {m.liked = was; m.likes_count = Math.max(0, m.likes_count + (was ? 1 : -1)); updateShorts(); showToast("Could not save like") } else if (!was) userInterest[m.category] = (userInterest[m.category] || 0) + 1}
